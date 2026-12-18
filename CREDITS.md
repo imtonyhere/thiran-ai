@@ -36,8 +36,8 @@ The tools that upload programs to a board (avrdude, dfu-util, arduinoOTA) are no
 
 The GPL and LGPL licences give you the right to the source code of these tools. The exact source archives of these
 versions (with GCC's helper libraries GMP, MPFR and MPC, and Atmel's AVR sources) are published next to the Thiran AI
-download on the Internet Archive, as "GPL sources", with a read-me and SHA-256 fingerprints. They are also at the links
-above.
+download, on the Thiran AI 1.0 release on GitHub (`thiran-ai-1.0-gpl-sources.zip`, with a read-me and SHA-256
+fingerprints), and also on the Internet Archive (item `thiran-ai-1.0`). They are also at the links above.
 
 The popular "LiquidCrystal I2C" library (Frank de Brabander) publishes no licence, so Thiran AI may not pass it on. Thiran AI
 brings its own small adapter instead (below), so code written for that library still works.
