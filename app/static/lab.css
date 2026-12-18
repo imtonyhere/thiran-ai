@@ -1,0 +1,218 @@
+/* Copyright 2026 imtonyhere. Licence: Apache 2.0 with conditions (never sold; changed versions renamed), see LICENSE.md. */
+/* Practice Lab - full-screen virtual breadboard. The workbench stays light (like a real desk);
+   the panel follows the app's light/dark colours. */
+
+body.lab-open { overflow: hidden; }
+
+.lab {
+  position: fixed;
+  inset: var(--bar-h, 0px) 0 0;  /* below the app's own top bar, which would hide this header and its ✕ */
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.lab-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.lab-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.lab-title span { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 1.1rem;
+  flex: none;
+}
+
+.lab-scroll {
+  flex: 1;
+  overflow: auto;
+  background: #e7e3da;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.lab-sizer { position: relative; margin: 0 auto; }
+.lab-space { position: absolute; top: 0; left: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
+.lab-board, .lab-top-layer { position: absolute; top: 0; left: 0; overflow: visible; }
+.lab-uno { position: absolute; }
+
+/* computer layout: workbench on the left, instructions on the right */
+.lab-body { flex: 1; min-height: 0; display: flex; }
+.lab-body .lab-scroll { flex: 1; min-width: 0; }
+.lab-keys { font-size: .78rem; color: var(--muted); margin-right: 8px; white-space: nowrap; }
+@media (max-width: 1100px) { .lab-keys { display: none; } }
+.lab-parts { position: absolute; top: 0; left: 0; }
+
+/* downloaded drawings (Fritzing / wokwi) placed on the workbench */
+.lab-art { position: absolute; transform-origin: 0 0; pointer-events: none; }
+img.lab-art { transform-origin: 50% 50%; }
+wokwi-resistor.lab-art, wokwi-diode.lab-art { transform-origin: 50% 50%; }
+.lab-art.ghost { opacity: .4; }
+.lab-art.preview, .lab-art.dragging { opacity: .75; }
+.art-bad { fill: rgba(229, 57, 53, .12); stroke: #e53935; stroke-width: 1.8; }
+.art-sel { fill: none; stroke: #1e88e5; stroke-width: 1.3; stroke-dasharray: 3 2; }
+.art-ghost { fill: rgba(15, 118, 110, .06); stroke: #0f766e; stroke-width: 1.2; stroke-dasharray: 3 2; }
+.art-preview { fill: none; stroke: #0f766e; stroke-width: 1.4; }
+.ghost-label { font: 600 8px var(--font); fill: #0f766e; text-anchor: middle; }
+.mod-pin { fill: rgba(255, 255, 255, .6); stroke: #455a64; stroke-width: .8; }
+.part-label { font: 700 8px var(--font); fill: #4e342e; text-anchor: middle; paint-order: stroke; stroke: #fffdf7; stroke-width: 2.5px; stroke-linejoin: round; }
+.part-label.big { font-size: 11px; stroke-width: 3px; }
+.hover-ring { fill: none; stroke: #1e88e5; stroke-width: 1.4; }
+.lab-hover {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #263238;
+  color: #fff;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+/* wires */
+.wire-line { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.wire-shadow { fill: none; stroke: rgba(0, 0, 0, .25); stroke-width: 3.6; stroke-linecap: round; }
+.wire-handle { stroke: #fff; stroke-width: 1; }
+.wire.selected .wire-shadow { stroke: #1e88e5; stroke-width: 5; }
+.wire.bad .wire-shadow { stroke: #e53935; stroke-width: 5.5; }
+.wire.bad .wire-line { stroke-dasharray: 5 3; }
+.wire-ghost { fill: none; stroke: #0f766e; stroke-width: 2.6; stroke-dasharray: 6 4; opacity: .9; }
+.wire-preview { fill: none; stroke: #1e88e5; stroke-width: 2.2; stroke-dasharray: 4 3; }
+.target-ring { fill: rgba(15, 118, 110, .14); stroke: #0f766e; stroke-width: 2; animation: lab-pulse 1.2s ease-in-out infinite; }
+.pick { fill: rgba(30, 136, 229, .25); stroke: #1e88e5; stroke-width: 1.2; }
+.pick.active { fill: rgba(30, 136, 229, .45); stroke-width: 1.8; }
+@keyframes lab-pulse { 50% { opacity: .25; } }
+
+/* bottom panel */
+.lab-panel {
+  flex: none;
+  width: 340px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}
+.lab-tray-title { font-size: .78rem; color: var(--muted); margin: 10px 0 4px; }
+.lab-credit { font-size: .72rem; color: var(--muted); margin: 14px 0 0; }
+.lab-progress { display: flex; align-items: center; gap: 10px; font-size: .8rem; color: var(--muted); margin-bottom: 8px; }
+.lab-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.lab-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.lab-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+.lab-card p { margin: 4px 0 0; font-size: .92rem; color: var(--muted); }
+.lab-card .lab-tip { font-size: .82rem; }
+.lab-bad { border-color: var(--bad); background: var(--bad-soft); }
+.lab-bad strong { color: var(--bad); }
+.lab-bad p { color: var(--text); }
+.lab-bad .lab-ask { font-weight: 600; margin-top: 8px; }
+.lab-good { border-color: var(--ok); background: var(--ok-soft); }
+.lab-good strong { color: var(--ok); }
+.lab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.lab-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 600;
+  font-size: .9rem;
+}
+.lab-btn.primary { border-color: var(--color-border-strong, #454545); }  /* no white fill (owner's choice, 2026-10-11) */
+.lab-btn.danger { color: var(--bad); border-color: var(--bad); }
+.lab-btn:disabled { opacity: .45; }
+.lab-arrows { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.lab-arrows button { width: 48px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+.lab-ends { display: grid; gap: 6px; margin-top: 6px; }
+.lab-end { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); font-size: .9rem; }
+.lab-end.on { border-color: var(--accent); background: var(--accent-soft); }
+.lab-tray { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.lab-chip { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: .85rem; font-weight: 600; }
+.lab-chip.next { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+/* circuit picture inside a chat answer (works on phones too) */
+.pic-slot:empty { display: none; }
+.pic-slot { margin: 10px 0 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); cursor: zoom-in; }
+.pic-frame { background: #e7e3da; overflow: hidden; }
+.pic-sizer { position: relative; }
+.pic-space { position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none; }
+.pic-caption { font-size: .8rem; color: var(--muted); padding: 6px 10px; background: var(--surface); }
+.pic-actions { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 10px 8px; background: var(--surface); cursor: default; }
+.pic-actions button {
+  flex: 1;
+  min-width: 140px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: .85rem;
+  font-weight: 600;
+}
+.pic-reveal { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; background: var(--surface); cursor: default; }
+.pic-reveal span { flex: 1 1 160px; font-size: .9rem; }
+.pic-reveal button { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); font-weight: 600; }
+.pic-note { margin: 0; padding: 8px 10px 10px; font-size: .82rem; background: var(--accent-soft); white-space: pre-wrap; cursor: text; user-select: text; }
+.pic-viewer {
+  position: fixed;
+  inset: var(--bar-h, 0px) 0 0;  /* below the top bar: the owner could not see the ✕ (2026-10-09) */
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+.pic-scroll { flex: 1; overflow: auto; background: #e7e3da; padding: 8px; }
+.pic-credit { margin: 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); font-size: .72rem; color: var(--muted); }
+
+/* A line icon in front of the words (never emoji), the same stroke as the sidebar icons */
+.i-line { width: 16px; height: 16px; flex: none; vertical-align: -3px; margin-right: 6px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lab-invite .i-line, .pic-reveal .i-line { width: 18px; height: 18px; vertical-align: -4px; margin-right: 8px; }
+
+/* "Practise in Lab" card inside a chat answer */
+.lab-invite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);  /* a quiet border (was soft white) */
+  background: var(--accent-soft);
+}
+.lab-invite span { flex: 1; font-size: .9rem; }
+
+/* Calm buttons (owner's choice A + D, 2026-10-11; see the end of app.css): the circuit picture's and the Practice Lab's
+   buttons, with a green outline and tint when pointed at (no glow, owner 2026-10-17) and never a white fill. The Lab's round icon buttons stay as they are. */
+.lab-btn, .pic-actions button, .pic-reveal button, .lab-invite button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px 16px;
+  border: 1px solid var(--color-border-strong, #454545); border-radius: 14px; background: color-mix(in srgb, var(--text) 3%, transparent);
+  color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+  transition: background-color .18s var(--ease-calm), border-color .3s, box-shadow .3s, transform .18s var(--ease-calm); }
+.lab-btn:hover, .pic-actions button:hover, .pic-reveal button:hover, .lab-invite button:hover {
+  border-color: var(--color-verdigris, #5FB8A5); background-color: rgb(95 184 165 / .08); }
+.lab-btn:active, .pic-actions button:active, .pic-reveal button:active, .lab-invite button:active { transform: scale(.97); transition-duration: .1s; }
+.lab-btn:focus-visible, .pic-actions button:focus-visible, .pic-reveal button:focus-visible, .lab-invite button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text) 45%, transparent); outline-offset: 2px; }
+.lab-btn.danger { color: var(--bad); border-color: var(--bad); }
+.lab-btn.danger:hover { background-color: var(--color-danger-soft, #2A1210); }
+.lab-btn:disabled { opacity: .45; pointer-events: none; }
+.pic-actions button { min-width: 140px; font-size: .85rem; }
+
+/* After the owner's Lab test (2026-10-17): how the Lab works, what kind of step this is, and numbered rings */
+.lab-intro { border-color: var(--color-verdigris, #5FB8A5); }
+.lab-intro ol { margin: 6px 0 4px; padding-left: 20px; font-size: .92rem; color: var(--muted); }
+.lab-intro li { margin: 3px 0; }
+.lab-kind { display: inline-block; margin: 0 0 4px; padding: 0 8px; border: 1px solid var(--color-verdigris, #5FB8A5); border-radius: 999px;
+  font: 600 .8rem/1.6 var(--font-mono); color: var(--color-verdigris, #5FB8A5); }
+.lab-now strong { display: block; }
+.target-num { font: 700 11px var(--font); fill: #0f766e; text-anchor: middle; paint-order: stroke; stroke: #fffdf7; stroke-width: 3px; }

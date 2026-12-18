@@ -1,0 +1,51 @@
+{
+  "app_name": "Thiran AI",
+  "version": "1.0",
+  "report_issues_url": "",
+  "reports_email": "thiran.sn@proton.me",
+  "host": "0.0.0.0",
+  "port": 8000,
+  "default_model": "maker",
+  "context_size": 16384,
+  "max_tokens": { "normal": 3000, "think": 8000 },
+  "practice_areas": ["arduino"],
+  "engine_args": ["-ngl", "99", "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0", "-np", "1", "--jinja", "--no-webui",
+                  "--reasoning-budget", "2048", "--reasoning-budget-message", "I have thought enough. Now the answer."],
+  "drafter_args": ["--spec-type", "draft-mtp,ngram-simple", "--spec-draft-n-max", "2", "--no-mmproj-offload"],
+  "copy_ahead_args": ["--spec-type", "ngram-simple", "--spec-draft-n-max", "16"],
+  "arduino_cli": "runtime/arduino-cli/arduino-cli.exe",
+  "boards": {
+    "arduino:avr:uno": "Arduino Uno",
+    "arduino:avr:nano": "Arduino Nano",
+    "arduino:avr:mega": "Arduino Mega 2560"
+  },
+  "other_boards": {
+    "esp32": "ESP32 DevKit V1",
+    "rpi": "Raspberry Pi 4 or 5",
+    "rpi-pico": "Raspberry Pi Pico"
+  },
+  "compile_as": { "esp32": "esp32:esp32:esp32doit-devkit-v1" },
+  "areas": {
+    "arduino": { "name": "Arduino", "boards": ["arduino:avr:uno", "arduino:avr:nano", "arduino:avr:mega"] },
+    "iot": { "name": "IoT with ESP32", "boards": ["esp32"] },
+    "pi": { "name": "Raspberry Pi", "boards": ["rpi", "rpi-pico"] },
+    "robotics": { "name": "Robotics", "boards": ["arduino:avr:uno", "arduino:avr:mega", "esp32"] },
+    "automation": { "name": "Automation (PLC)", "boards": ["arduino:avr:uno", "arduino:avr:mega"] }
+  },
+  "models": {
+    "maker": {
+      "name": "Thiran",
+      "brain": "Google DeepMind's open Gemma 4 12B model (Apache 2.0 license)",
+      "about": "Our offline tutor. Its brain is Google DeepMind's open Gemma 4 12B model (Apache 2.0), running only on this laptop's graphics card.",
+      "engine": "runtime/llama.cpp/llama-server.exe",
+      "model": "models/gemma-4-12b-it-qat-q4_0.gguf",
+      "mmproj": "models/mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+      "drafter": "models/gemma-4-12b-it-drafter.gguf",
+      "thinking_style": "gemma",
+      "sampling": {
+        "normal": { "temperature": 1.0, "top_p": 0.95, "top_k": 64 },
+        "think": { "temperature": 1.0, "top_p": 0.95, "top_k": 64 }
+      }
+    }
+  }
+}

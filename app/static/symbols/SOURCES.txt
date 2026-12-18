@@ -1,0 +1,11 @@
+Schematic symbols from Wikimedia Commons, all in the public domain (no credit required). Downloaded 2026-10-03.
+
+resistor.svg        Resistor_symbol_America.svg      PD-self
+capacitor.svg       Capacitor_Symbol.svg             PD-self
+diode.svg           Diode01.svg                      PD-self (Knutux, simplified by Pyfisch)
+led.svg             Diode08.svg                      Public domain, ineligible for copyright (Knutux, Citypeek)
+transistor-npn.svg  Transistor.symbol.npn.svg        PD-self
+cell-battery.svg    A_Cell_and_a_Battery_symbol.svg  PD-user
+ground.svg          Earth_Ground.svg                 Public domain, ineligible for copyright (Jjbeard)
+
+symbols.svg combines them into one sheet for Thiran AI, with the lines drawn in the page colour.

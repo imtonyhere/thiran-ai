@@ -1,0 +1,1529 @@
+/* Copyright 2026 imtonyhere. Licence: Apache 2.0 with conditions (never sold; changed versions renamed), see LICENSE.md. */
+/* Thiran AI - phone-first chat layout. Design system: design/maker-ai/DESIGN.md ("Leonardo's notebook, at night"):
+   black only, soft-white interface, code in verdigris and red chalk, EB Garamond + JetBrains Mono (app/static/fonts). */
+
+:root {
+  color-scheme: dark;
+  --color-background: #121212;  /* matte black everywhere (owner's choice M1, 2026-10-11; was #000000) */
+  --color-surface: #1A1A1A;
+  --color-surface-2: #222222;   /* hover and pressed */
+  --color-bubble: #262626;      /* the learner's own messages: a quiet grey (was soft white) */
+  --color-text: #F2F2F2;
+  --color-muted: #ABABAB;        /* 7:1 on the cards (owner, 2026-10-16: all text at least 7:1; was #A3A3A3) */
+  --color-primary: #E8E4DC;     /* soft white: the send button, outlines */
+  --color-on-primary: #000000;
+  --color-accent: #E07A57;      /* red chalk: "your turn" only */
+  --color-verdigris: #5FB8A5;   /* code words and the Improve Thiran button */
+  --color-verdigris-tint: #16312B;  /* quote lines and the project plan (reply and plan preview, 16 Dec 2026) */
+  --color-border: #2C2C2C;
+  --color-border-strong: #454545;  /* hover outlines */
+  --color-ink-faint: #6E6E6E;      /* the decoration's lines and icons: never text (3.7:1) */
+  --color-ink-ghost: #3A3A3A;      /* loading screen: the square, lines still waiting for the ring */
+  --color-ink-shadow: #262626;     /* loading screen: the circle's track, construction lines */
+  --color-danger: #F08A7A;
+  --color-success: #8CCB7E;
+  --color-warning: #E9B35A;
+  --color-danger-soft: #2A1210;
+  --color-success-soft: #142614;
+  --color-warning-soft: #2A2108;
+  --color-code-bg: #0C0C0C;     /* a little darker than the matte black, so code stands out */
+  --color-code-head: #161616;
+  --color-code-text: #F2F2F2;
+  --color-code-key: var(--color-verdigris);   /* language words: void, int, if, def */
+  --color-code-fn: #E3B260;        /* commands: pinMode, delay, print (ochre) */
+  --color-code-const: #82A8E6;     /* ready-made values: HIGH, OUTPUT, True (lapis) */
+  --color-code-num: #C3A6E0;       /* numbers (lilac) */
+  --color-code-str: #A9C47F;       /* text in quotes (sage) */
+  --color-code-comment: #A3A3A3;   /* notes for people, in italics: 7.7:1 on code (was #7D7D7D) */
+  --color-code-blank: #E07A57;     /* your turn: blanks (red chalk) */
+  --color-lamp: #F2C14E;          /* lamp yellow: "Think harder" when on */
+  --color-calendar-0: #161616;    /* "Your learning" calendar: no questions ... */
+  --color-calendar-1: #2F4944;    /* tints of the app colour on the matte black (owner, 2026-10-12: "our color is
+                                     not green, it's cyanish"; preview step 33, "apps original color") */
+  --color-calendar-2: #3E6C62;
+  --color-calendar-3: #4E9284;
+  --color-calendar-4: #5FB8A5;    /* ... the busiest days (verdigris) */
+  --color-empty-day: #2C2C2C;     /* "Your log": a day without questions, visible so the gaps show */
+  --font-body: "EB Garamond", Georgia, serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.6);
+  --ease-enter: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);  /* a small overshoot, like a real switch */
+  --ease-calm: cubic-bezier(.23, 1, .32, 1);       /* the calm buttons: no overshoot (owner's choice, 2026-10-11) */
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);      /* the side menu folding and opening */
+  --bar-h: 40px;                                     /* the top bar */
+
+  /* The names used throughout this file, mapped to the design system. */
+  --bg: var(--color-background);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-2);
+  --text: var(--color-text);
+  --muted: var(--color-muted);
+  --border: var(--color-border);
+  --accent: var(--color-primary);
+  --accent-ink: var(--color-on-primary);
+  --accent-soft: var(--color-surface-2);
+  --ok: var(--color-success);
+  --ok-soft: var(--color-success-soft);
+  --bad: var(--color-danger);
+  --bad-soft: var(--color-danger-soft);
+  --warn: var(--color-warning);
+  --warn-soft: var(--color-warning-soft);
+  --code-bg: var(--color-code-bg);
+  --code-head: var(--color-code-head);
+  --code-text: var(--color-code-text);
+  --shadow: var(--shadow-md);
+  --radius: 16px;
+  --font: var(--font-body);
+  --mono: var(--font-mono);
+}
+
+* { box-sizing: border-box; }
+/* No prefers-reduced-motion rule on purpose (owner, 2026-10-03): Thiran's animations always play, even when the
+   computer asks for less motion (Windows "Animation effects" is often switched off for speed). */
+[hidden] { display: none !important; }
+.offscreen { position: fixed; top: -1000px; left: 0; opacity: 0; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--text-size, 18px)/1.55 var(--font);  /* EB Garamond has small letters: 18px reads like 16px of a plain font;
+                                                     the ≡ menu's Text size sets --text-size (16 to 22px) */
+  -webkit-text-size-adjust: 100%;
+}
+body { box-sizing: border-box; padding-top: var(--bar-h); }  /* the top bar sits above everything */
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- lock screen ---------- */
+
+.lock { min-height: calc(100dvh - var(--bar-h)); display: grid; place-items: center; padding: 24px 16px; }
+.lock-card {
+  width: min(360px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.lock-logo { width: 56px; height: 56px; }
+.lock-card h1 { margin: 10px 0 4px; font-size: 1.4rem; }
+.lock-card p { color: var(--muted); margin: 0 0 16px; }
+.lock-card input {
+  width: 100%;
+  text-align: center;
+  font: 600 1.8rem/1 var(--mono);
+  letter-spacing: .3em;
+  padding: 14px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.lock-card .lock-msg { color: var(--bad); min-height: 1.5em; margin: 10px 0; }
+
+.btn-primary, .btn-ghost {
+  border-radius: 12px;
+  padding: 11px 18px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.btn-primary { width: 100%; }  /* colours: the calm buttons at the end of this file (no white fill) */
+
+/* ---------- app frame ---------- */
+
+/* The window: the sidebar on the left, the chat on the right. */
+.shell { display: flex; height: calc(100dvh - var(--bar-h)); overflow: hidden; }
+.app {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  /* Named rows, so the hidden status banner leaves no gap and nothing else moves. */
+  grid-template-areas: "banner" "scroll" "composer";
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  --gutter: max(16px, calc((100% - 820px) / 2));  /* keeps the chat column 820px wide on big screens */
+  --scrollbar: 8px;  /* the width of the scrollbars below */
+  position: relative;
+}
+.app > .banner { grid-area: banner; }
+/* The messages and the message box share one centre (owner, 2026-10-12: "the message box should stay centre of
+   the chat"): the scrollbar keeps the same room on both sides of the messages, and the box leaves it too. */
+.app > .scroll { grid-area: scroll; padding-left: var(--gutter); padding-right: var(--gutter); scrollbar-gutter: stable both-edges; }
+.app > .composer { grid-area: composer; padding-left: calc(var(--gutter) + var(--scrollbar)); padding-right: calc(var(--gutter) + var(--scrollbar)); }
+.app > .banner { margin-left: calc(var(--gutter) + var(--scrollbar)); margin-right: calc(var(--gutter) + var(--scrollbar)); }
+
+/* ---------- sidebar (owner's choice: the dashboard sidebar, rebuilt in Thiran's own code) ---------- */
+
+.side { width: 264px; flex: none; display: flex; flex-direction: column; padding: 12px; overflow: hidden;
+  background: var(--color-background); border-right: 1px solid var(--border);  /* matte black, like the chat */
+  transition: width .36s var(--ease-drawer), padding .36s var(--ease-drawer), opacity .25s; }
+.shell.side-closed .side { width: 0; padding-left: 0; padding-right: 0; opacity: 0; border-right: 0; }
+/* Folded to a strip of icons (owner's choice, step14b; computer only): the words fade and slide away, and the whole
+   strip is one button that opens the menu. */
+@media (min-width: 761px) {
+  .shell.rail .side { width: 68px; cursor: pointer; }
+  .shell.rail .side * { pointer-events: none; }
+  .side-label, .area-text, .side-heading, .side kbd, .area-btn > svg.i, .improve-badge, #recentChats {
+    transition: opacity .2s ease-out .08s, transform .2s ease-out .08s; }
+  .shell.rail .side-label, .shell.rail .area-text, .shell.rail .side-heading, .shell.rail .side kbd,
+  .shell.rail .area-btn > svg.i, .shell.rail .improve-badge, .shell.rail #recentChats {
+    opacity: 0; transform: translateX(-4px); pointer-events: none; transition-duration: .12s; transition-delay: 0s; }
+  .shell.rail .side-item { overflow: hidden; }
+}
+.side svg.i, .search svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.side kbd, .search kbd { font: .8rem var(--font-mono); color: var(--color-muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
+
+.area-switch { position: relative; }
+.area-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 0; border-radius: 10px;
+  background: none; color: inherit; text-align: left; }
+.area-btn:hover { background: var(--surface-2); }
+.area-tile { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--color-background); border: 1px solid #333; }
+.area-text { flex: 1; min-width: 0; }
+.area-text strong { display: block; font-weight: 600; line-height: 1.15; }
+.area-text small { display: block; color: var(--muted); font-size: .82rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.area-menu { position: absolute; left: 0; right: 0; top: 54px; z-index: 5; padding: 4px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-md);
+  opacity: 0; transform: scale(.96) translateY(-4px); transform-origin: top; pointer-events: none;
+  transition: opacity .15s, transform .15s var(--ease-enter); }
+.area-switch.open .area-menu { opacity: 1; transform: none; pointer-events: auto; }
+.area-menu button { width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: none; color: var(--text); text-align: left; font-size: .95rem; }
+.area-menu button:hover, .area-menu button[aria-checked="true"] { background: var(--surface-2); }
+.area-menu button[aria-checked="true"] { color: var(--color-primary); font-weight: 600; }
+.area-menu button small { display: block; color: var(--color-muted); font-size: .8rem; font-weight: 400; }
+.area-menu .area-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+.area-menu .area-hint { padding: 6px 10px 4px; margin-top: 4px; border-top: 1px solid var(--border); color: var(--color-muted); font-size: .8rem; }
+
+.side-nav { flex: 1; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.side-group { display: flex; flex-direction: column; gap: 2px; }
+.side-heading { padding: 0 10px; margin-bottom: 2px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+/* Side menu items (owner's choice C, 2026-10-11, design/previews/step28-29; no glow anywhere, owner 2026-10-17): pointing
+   grows a thin green line on the left, the words step in a little and a faint green tint appears. No springy press. */
+.side-item { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-radius: 8px;
+  background: none; color: var(--muted); font-size: .97rem; text-align: left;
+  transition: color .2s, padding-left .25s var(--ease-calm), background-color .3s, box-shadow .3s; }
+.side-item::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 2px;
+  background: var(--color-verdigris); transform: scaleY(0); transition: transform .25s var(--ease-calm); }
+.area-btn:active { transform: scale(.98); }  /* a small press */
+.side-item:hover { color: var(--text); padding-left: 14px; background: rgb(95 184 165 / .06); }
+.side-item:hover::before { transform: scaleY(1); }
+.side-item.active { background: color-mix(in srgb, var(--color-text) 5%, transparent); color: var(--text); font-weight: 600; }
+.side-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-item kbd { display: none; }
+.side-item:hover kbd { display: inline-block; }
+.side-item.improve { color: var(--color-verdigris); }
+/* The heartbeat icon beats only while a night shift runs (Thiran is working on itself). */
+.side-item.improve.beating svg { stroke-dasharray: 48; animation: beat 2.4s ease-in-out infinite; }
+@keyframes beat { 0% { stroke-dashoffset: 48; } 45%, 100% { stroke-dashoffset: 0; } }
+.side-fold > .side-item svg { transition: transform .2s var(--ease-enter); }
+.side-fold.open > .side-item svg { transform: rotate(90deg); }
+.side-fold-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s var(--ease-enter), opacity .3s; }
+.side-fold.open .side-fold-body { grid-template-rows: 1fr; opacity: 1; }
+.side-fold-inner { position: relative; overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 1px; }
+.side-fold-inner::before { content: ""; position: absolute; left: 18px; top: 2px; bottom: 2px; border-left: 1px solid var(--border); }
+.chat-row { display: flex; align-items: center; border-radius: 8px; }
+.chat-row .side-item { min-width: 0; padding-left: 30px; font-size: .93rem; }
+.chat-row .row-delete { display: none; flex: none; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 7px;
+  background: none; color: var(--color-ink-faint); }
+.chat-row:hover .row-delete, .chat-row:focus-within .row-delete { display: grid; }
+.row-delete:hover { color: var(--color-danger); background: var(--surface-2); }
+.side-empty { margin: 2px 10px; color: var(--color-muted); font-size: .9rem; }
+.side-bottom { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+.side-scrim { display: none; }
+
+
+/* Phones: the sidebar slides in over the chat. */
+@media (max-width: 760px) {
+  .side { position: fixed; z-index: 30; top: var(--bar-h); bottom: 0; left: 0; box-shadow: 10px 0 30px rgb(0 0 0 / .7); }
+  .side-scrim { display: block; position: fixed; inset: var(--bar-h) 0 0; z-index: 29; background: rgb(0 0 0 / .55); }
+  .side-scrim[hidden] { display: none; }
+}
+
+/* ---------- top bar (owner's choice, after the Claude app's bar; design/previews/step19-top-bar.html) ---------- */
+
+.mbar { position: fixed; top: 0; left: 0; right: 0; z-index: 60; display: flex; align-items: center; gap: 2px; height: var(--bar-h);
+  padding: 0 8px; background: var(--color-background); border-bottom: 1px solid var(--color-border); user-select: none; }
+body.desk .mbar { padding-right: 0; }  /* the window buttons sit in the corner */
+.mbar-part { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.mbar-part:first-child { flex: 0 1 auto; }
+.mbar-drag { flex: 1; align-self: stretch; min-width: 24px; }  /* empty: moves the window (app.js) */
+/* While Thiran loads or is locked, only the window part of the bar is there. */
+body:has(#app[hidden]) .needs-app, body:has(#loadingScreen:not([hidden])) .needs-app { visibility: hidden; }
+.mbar svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tb { position: relative; display: grid; flex: none; place-items: center; width: 32px; height: 30px; border: 0; border-radius: 7px;
+  background: none; color: var(--color-muted); }
+.tb:hover { background: var(--color-surface-2); color: var(--color-text); }
+.tb:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.tb:disabled { opacity: .35; cursor: default; background: none; color: var(--color-muted); }
+.tb[aria-pressed="true"], .tb[aria-expanded="true"] { background: var(--color-surface-2); color: var(--color-text); }
+.mbar-sep { width: 1px; height: 18px; flex: none; margin: 0 6px; background: var(--color-border); }
+/* Improve Thiran switched off (the download): no Improve button and no page (owner, 2026-10-12). The log
+   button stays: it opens "Your log". */
+body.no-improve #improveBtn, body.no-improve #pageImprove, body.no-improve .log-practice { display: none !important; }
+
+.board-chip { display: flex; align-items: center; gap: 8px; min-width: 0; height: 30px; margin-left: 8px; padding: 0 8px 0 9px; border: 0;
+  border-radius: 7px; background: none; color: var(--color-text); font-size: .95rem; white-space: nowrap; }
+.board-chip:hover, .area-switch.open .board-chip { background: var(--color-surface-2); }
+.board-chip strong { font-weight: 700; }
+.board-chip small { overflow: hidden; color: var(--color-muted); text-overflow: ellipsis; }
+.mbar .board-chip .chev { width: 14px; height: 14px; color: var(--color-muted); }
+.mbar .area-menu { top: calc(100% + 6px); left: 8px; right: auto; min-width: 240px; }
+/* A dot on the live log's button while the night shift, Practise now or Test new rules now runs. */
+
+/* The menus under ≡ and ⋮ */
+.mbar-menu { position: relative; }
+.mbar-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 5; min-width: 240px; padding: 6px; border: 1px solid var(--color-border-strong);
+  border-radius: 12px; background: var(--color-surface); box-shadow: var(--shadow-md); animation: pop-in .14s var(--ease-enter); }
+.mbar-pop.right { left: auto; right: 0; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+.mbar-pop button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none;
+  color: var(--color-text); font-size: .95rem; text-align: left; white-space: nowrap; }
+.mbar-pop button:hover, .mbar-pop button:focus-visible { background: var(--color-surface-2); outline: none; }
+.mbar-pop kbd { margin-left: auto; padding-left: 16px; font: .8rem var(--font-mono); color: var(--color-muted); }
+.mbar-pop hr { margin: 5px 4px; border: 0; border-top: 1px solid var(--color-border); }
+
+/* The Thiran AI window's own buttons (only in the app window, desktop.py) */
+.winbtns { display: flex; align-self: stretch; margin-left: 6px; }
+.wb { display: grid; place-items: center; width: 46px; border: 0; background: none; color: var(--color-muted); }
+.wb svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.1; }
+.wb:hover { background: var(--color-surface-2); color: var(--color-text); }
+.wb.close:hover { background: #C42B1C; color: #FFFFFF; }  /* Windows' own close red */
+.wb:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+/* The window's edges: grab them to resize it; a thin line around the window shows where it ends. */
+.grip { position: fixed; z-index: 70; }
+.grip[data-edge="l"], .grip[data-edge="r"] { top: 6px; bottom: 6px; width: 5px; cursor: ew-resize; }
+.grip[data-edge="t"], .grip[data-edge="b"] { left: 6px; right: 6px; height: 4px; cursor: ns-resize; }
+.grip[data-edge="l"] { left: 0; } .grip[data-edge="r"] { right: 0; } .grip[data-edge="t"] { top: 0; } .grip[data-edge="b"] { bottom: 0; }
+.grip[data-edge="tl"], .grip[data-edge="tr"], .grip[data-edge="bl"], .grip[data-edge="br"] { width: 8px; height: 8px; }
+.grip[data-edge="tl"] { top: 0; left: 0; cursor: nwse-resize; } .grip[data-edge="br"] { bottom: 0; right: 0; cursor: nwse-resize; }
+.grip[data-edge="tr"] { top: 0; right: 0; cursor: nesw-resize; } .grip[data-edge="bl"] { bottom: 0; left: 0; cursor: nesw-resize; }
+body.desk::after { content: ""; position: fixed; inset: 0; z-index: 69; border: 1px solid var(--color-border-strong); pointer-events: none; }
+body.desk.maxed::after, body.maxed #grips { display: none; }
+
+/* Narrow windows: the bar keeps the essentials. */
+@media (max-width: 760px) {
+  #backBtn, #fwdBtn, .mbar-sep, .board-chip small { display: none; }
+}
+
+/* Thiran's status (owner, 2026-10-30, reports/bot-face-final-2026-10-26): face.js draws the loading line, the face and all its
+   moves. The dot: amber waking up, green online, verdigris thinking, red stopped. The button keeps one size. */
+.mchip { display: flex; flex: none; align-items: center; gap: 9px; height: 30px; padding: 0 12px 0 6px; border: 1px solid var(--color-border);
+  border-radius: 999px; background: none; color: var(--color-text); font-size: .88rem; font-weight: 600; white-space: nowrap; }
+.mchip:hover { border-color: var(--color-border-strong); }
+.orb { position: relative; display: block; width: 32px; height: 24px; flex: none; }
+.orb-face { position: absolute; left: 4px; top: 0; width: 24px; height: 24px; }
+.tf { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: none; stroke-width: 1; }  /* not the outline of `button svg` */
+.orb-dot { position: absolute; right: -3px; bottom: -2px; width: 8px; height: 8px; border: 2px solid #0B0B0B; border-radius: 50%;
+  background: var(--color-warning); transition: background .3s; }
+.orb[data-state="ready"] .orb-dot { background: var(--color-success); }
+.orb[data-state="thinking"] .orb-dot { background: var(--color-verdigris); }
+.orb[data-state="stopped"] .orb-dot { background: var(--color-danger); }
+.mbar-sep + .mchip { margin-left: 2px; }
+/* The ≡ menu: Text size with A− and A+ (the menu stays open while you try them), and small notes after the words. */
+.mbar-tsize { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; color: var(--color-text); font-size: .95rem; }
+.mbar-tsize span { flex: 1; }
+.mbar-tsize small { display: block; color: var(--color-muted); font-size: .78rem; }
+.mbar-pop .mbar-tsize button { width: 34px; height: 30px; padding: 0; justify-content: center; border: 1px solid var(--color-border); border-radius: 7px;
+  font-weight: 700; }
+.mbar-pop button small { margin-left: 2px; color: var(--color-muted); font-size: .78rem; }
+
+/* Keyboard shortcuts and About Thiran AI (small windows from the ≡ menu) */
+.keys-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: baseline; margin: 6px 0 16px; }
+.keys-list dt { white-space: nowrap; }
+.keys-list dd { margin: 0; color: var(--color-muted); }
+.keys-list kbd { padding: 1px 6px; border: 1px solid var(--color-border-strong); border-radius: 5px; font: .8rem var(--font-mono); }
+.about-version { margin: 0 0 14px; color: var(--color-muted); font: .82rem var(--font-mono); }
+/* The name's meaning. Tamil letters use Noto Serif Tamil (app/static/fonts/fonts.css), to match the serif text. */
+.about-name { margin: 0 0 14px; font-style: italic; }
+.about-name [lang="ta"] { font-family: "Noto Serif Tamil", "Nirmala UI", Latha, serif; font-style: normal; }
+.about-ai { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 4px 0 16px; font-size: .95rem; }
+.about-ai dt { color: var(--color-muted); }
+.about-ai dd { margin: 0; }
+.about-ai .on { color: var(--color-success); }
+.about-ai .off { color: var(--color-danger); }
+.about-why { margin: 4px 0 16px; padding-left: 12px; border-left: 2px solid var(--color-verdigris); font-style: italic; line-height: 1.55; }
+.about-credits { margin: 4px 0 16px; padding-left: 20px; color: var(--color-muted); font-size: .9rem; }
+.about-credits li { margin: 4px 0; }
+/* About: the safety and privacy notice, and the credits roll (plain scrolling inside the sheet: no animation) */
+#aboutSheet { overflow-y: auto; }
+.about-notice { margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-code-bg); }
+.about-notice p { margin: 0 0 8px; font-size: .92rem; color: var(--color-muted); line-height: 1.5; }
+.about-notice p:last-child { margin-bottom: 0; }
+.credits { margin: 6px 0 18px; text-align: center; }
+.credit-plain { margin: 2px 0 10px; text-align: center; font-size: .9rem; color: var(--color-muted); }
+.credit-part { margin: 0 0 26px; }
+.credit-role { margin: 0 0 8px; font: .8rem var(--font-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--color-muted); font-weight: 400; }
+.credit-name { margin: 0; font-size: 1.05rem; line-height: 1.35; color: var(--color-text); }
+.credit-name + .credit-sub { margin-top: 2px; }
+.credit-sub { margin: 0; font-size: .88rem; color: var(--color-muted); }
+.credit-lic { margin: 2px 0 10px; font: .8rem var(--font-mono); color: var(--color-muted); }
+.credit-end { margin: 30px 0 0; font-size: .9rem; color: var(--color-muted); line-height: 1.6; }
+/* The Thirukural under the name: the Tamil line is larger than the English; the English reveals with a scramble */
+.kural { margin: 16px 0 0; text-align: center; }
+.kural-tamil { margin: 0; font: 1.05rem/1.9 "Noto Serif Tamil", "Nirmala UI", Latha, serif; color: var(--color-primary); }
+.kural-tamil span { display: block; }
+.kural-ref { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+  font: .8rem var(--font-mono); color: var(--color-muted); }
+/* The translate button: small, beside the verse's name (owner, 2026-10-17); colour, never a glow */
+.kural-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px; border: 1px solid var(--color-border-strong);
+  border-radius: 999px; background: transparent; color: var(--color-muted); font: .8rem var(--font-mono); cursor: pointer;
+  transition: color .2s, border-color .2s, background-color .2s; }
+.kural-btn:hover, .kural-btn[aria-expanded="true"] { border-color: var(--color-verdigris); color: var(--color-verdigris); }
+.kural-btn[aria-expanded="true"] { background: rgb(95 184 165 / .08); }
+.kural-btn:focus-visible { outline: 2px solid var(--color-verdigris); outline-offset: 2px; }
+.kural-icon { width: 10px; height: 14px; display: block; }
+.kural-en { margin: 12px 0 0; font: .82rem/1.55 var(--font-mono); color: var(--color-verdigris); min-height: 3.2em; }
+.kural-en[hidden] { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- search (Ctrl+K): chat titles and actions ---------- */
+
+.search { position: fixed; inset: var(--bar-h) 0 0; z-index: 40; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 0;
+  background: rgb(0 0 0 / .55); backdrop-filter: blur(3px); }
+.search-panel { width: min(560px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  box-shadow: var(--shadow-md); animation: search-in .2s var(--ease-enter); }
+@keyframes search-in { from { opacity: 0; transform: scale(.96); } }
+.search-row { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--border); }
+.search-row input { flex: 1; min-width: 0; padding: 14px 0; border: 0; outline: 0; background: none; color: var(--text); font-size: 1rem; }
+.search-results { padding: 6px; max-height: 50vh; overflow-y: auto; }
+.search-results .side-heading { padding: 6px 10px 2px; }
+.search-results .side-item.first { background: var(--surface-2); color: var(--text); }
+
+/* ---------- status banner (from the banner the owner chose: tinted strip, round icon, pinging dot, one action) ---------- */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 10px 12px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgb(233 179 90 / 0.25);
+  background: rgb(233 179 90 / 0.07);
+  animation: banner-in .4s var(--ease-enter) both;
+}
+@keyframes banner-in { from { opacity: 0; transform: translateY(-6px); filter: blur(3px); } }
+.banner-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: rgb(233 179 90 / 0.14); color: var(--color-warning); }
+.banner-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.banner-text { flex: 1 1 220px; min-width: 0; }
+.banner-title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--color-banner-title); }
+.banner-text p { margin: 1px 0 0; font-size: .92rem; color: var(--color-banner-note); }
+.banner { --color-banner-title: #F3D59A; --color-banner-note: #CDB98F; }
+.ping { position: relative; width: 8px; height: 8px; flex: none; }
+.ping::before, .ping::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--color-warning); }
+.ping::before { opacity: .75; animation: ping 1.4s cubic-bezier(0, 0, .2, 1) infinite; }
+@keyframes ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+.banner-action { font: inherit; font-size: .95rem; color: var(--color-banner-title); background: none; border: 0; padding: 6px 4px; }
+.banner.calm { --color-banner-title: #A7DED2; --color-banner-note: #8FBDB2; border-color: rgb(95 184 165 / 0.25); background: rgb(95 184 165 / 0.07); }
+.banner.calm .banner-icon { background: rgb(95 184 165 / 0.14); color: var(--color-verdigris); }
+.banner.calm .ping::before, .banner.calm .ping::after { background: var(--color-verdigris); }
+/* The brain did not start (owner, 2026-10-17): red, what to do in plain words, the engine's own words below */
+.banner.bad { --color-banner-title: #F6B4A8; --color-banner-note: #DDA79D; border-color: rgb(240 138 122 / .32); background: var(--color-danger-soft); }
+.banner.bad .banner-icon { background: rgb(240 138 122 / .14); color: var(--color-danger); }
+.banner.bad .ping { display: none; }
+.banner-text .banner-detail { margin: 6px 0 0; font: .8rem/1.45 var(--font-mono); color: var(--color-muted); overflow-wrap: anywhere; }
+
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.1rem; flex: none; white-space: nowrap; }
+.brand-mark { width: 26px; height: 26px; fill: none; stroke: var(--color-primary); stroke-width: 5; }
+/* The logo (owner's choice): the old Thiran chip as a bold white outline in the centre of the circle and square. */
+.brand-chip { stroke-width: 2.2; stroke-linecap: round; }
+.brand-chip circle { fill: var(--color-primary); stroke: none; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  flex: none;
+}
+.icon-btn:active { background: var(--surface-2); }
+
+/* Keyboard users always see where they are. */
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.input-row:focus-within { border-color: var(--color-primary); }
+
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.ready { background: var(--ok); }
+.dot.loading { background: var(--warn); animation: pulse 1s ease-in-out infinite; }
+.dot.error { background: var(--bad); }
+@keyframes pulse { 50% { opacity: .35; } }
+
+.scroll { overflow-y: auto; overscroll-behavior: contain; padding-top: 16px; padding-bottom: 8px; }
+
+/* ---------- welcome ---------- */
+
+.welcome { padding: 5vh 4px 12px; text-align: center; }
+.welcome-deco { display: block; width: 170px; height: 170px; margin: 0 auto 10px; }
+.welcome-deco { fill: var(--color-ink-faint); }  /* Leonardo's circle and square in faint ink; the figure is the owner's drawing */
+.welcome h2 { font-size: 1.6rem; font-weight: 600; line-height: 1.2; margin: 0 0 6px; }
+.welcome p { color: var(--muted); margin: 0 0 20px; }
+
+/* ---------- messages ---------- */
+
+.chat { display: flex; flex-direction: column; gap: 18px; }
+.msg { min-width: 0; }
+
+.msg.user { align-self: flex-end; max-width: 86%; }
+.msg.user .bubble {
+  background: var(--color-bubble);
+  color: var(--color-text);
+  padding: 10px 14px;
+  border-radius: 18px 18px 4px 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.msg.user img { display: block; max-width: 220px; max-height: 220px; border-radius: 12px; margin: 0 0 6px auto; }
+.photo-gone { font-size: .85rem; color: var(--muted); margin-bottom: 4px; text-align: right; }
+
+.msg.compiler {
+  align-self: stretch;
+  max-width: none;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: .9rem;
+  color: var(--muted);
+}
+.msg.compiler summary { cursor: pointer; font-weight: 600; color: var(--text); }
+/* One final answer (owner's choice A, 2026-10-16, design/previews/step40-one-final-answer.html): while a correction is
+   written the code dims under a bar that says so; afterwards one quiet line, "✓ Checked", with What changed. */
+.code.fixing pre { opacity: .45; }
+.fixbar, .fixline { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: .88rem; color: var(--color-text); }
+.fixbar { border-bottom: 1px solid var(--color-border); background: rgb(95 184 165 / .08); }
+.fixline { margin: 0 0 8px; border-radius: 10px; background: rgb(95 184 165 / .08); }
+.fixbar small { color: var(--color-muted); font-size: .85rem; }
+.fixbar .spin, .fixline .spin { flex: none; }
+.checked { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0 10px; font-size: .88rem; color: var(--color-muted); }
+.checked .ok { color: var(--color-success); }
+.fix-toggle { min-height: 28px; padding: 2px 4px; border: 0; background: none; color: var(--color-muted); font: inherit;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fix-toggle:hover, .fix-toggle[aria-expanded="true"] { color: var(--color-text); }
+.fix-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+.changed { margin: 0 0 12px; padding: 10px 14px; border-left: 2px solid var(--color-verdigris); background: var(--color-surface); font-size: .92rem; }
+.changed p { margin: 0 0 6px; }
+.changed .lbl { font: 600 .66rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+.changed pre { max-height: 260px; overflow: auto; margin: 4px 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--color-code-bg);
+  color: var(--color-code-text); font: .78rem/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.compiler pre { white-space: pre-wrap; font: .8rem/1.5 var(--mono); margin: 8px 0 0; }
+
+/* Thiran's answers are transparent, plain text on the matte black; the learner's own messages are a quiet grey
+   bubble (owner's choice, 2026-10-11, design/previews/step29-chat-look.html; were a dark card and soft white). */
+.msg.assistant {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 14px 14px 14px 4px;
+  padding: 4px 0;
+}
+.msg.assistant .body { overflow-wrap: anywhere; }
+.msg.assistant .body > :first-child { margin-top: 0; }
+.msg.assistant .body > :last-child { margin-bottom: 0; }
+.body p { margin: 0 0 .8em; }
+.body h3, .body h4, .body h5 { margin: 1.2em 0 .4em; line-height: 1.3; }
+.body h3 { font-size: 1.15rem; }
+.body h4 { font-size: 1.05rem; }
+.body h5 { font-size: 1rem; }
+.body ul, .body ol { margin: 0 0 .8em; padding-left: 1.4em; }
+.body li { margin: .2em 0; }
+.body li > ul, .body li > ol { margin: .2em 0; }
+.body hr { border: none; border-top: 1px solid var(--border); margin: 1.2em 0; }
+.body blockquote { margin: 0 0 .8em; padding: 2px 12px; border-left: 3px solid var(--accent); color: var(--muted); }
+.body code { font: .88em var(--mono); background: var(--surface-2); padding: .1em .35em; border-radius: 6px; }
+.body .link { color: var(--muted); font-size: .85em; }
+
+.table { overflow-x: auto; margin: 0 0 .8em; }
+.table table { border-collapse: collapse; font-size: .92rem; min-width: 100%; }
+.table th, .table td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top; }
+.table th { background: var(--surface-2); }
+
+.code { margin: 0 0 .9em; border-radius: 12px; overflow: hidden; background: var(--code-bg); color: var(--code-text); }
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 4px 12px;
+  background: var(--code-head);
+  font: .78rem var(--mono);
+  color: #a9a7a1;
+}
+.code-head button { background: transparent; border: none; color: #d6d4ce; font-size: .8rem; padding: 6px 8px; border-radius: 8px; }
+.code-head button:active { background: #3a3b40; }
+.code pre { margin: 0; padding: 12px; overflow-x: auto; }
+.code pre code { background: none; padding: 0; font: .82rem/1.55 var(--mono); color: inherit; white-space: pre; }
+/* Code colours, "Leonardo's inks" (owner's choice A, design/previews/step8-code-colours.html): one colour per kind of word. */
+.code-word, .code-pre { color: var(--color-code-key); }
+.code-fn { color: var(--color-code-fn); }
+.code-const { color: var(--color-code-const); }
+.code-num { color: var(--color-code-num); }
+.code-str { color: var(--color-code-str); }
+.code-com { color: var(--color-code-comment); font-style: italic; }
+
+.code-solution { margin: 0 0 .9em; }
+.code-solution summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 6px 0; }
+.code-solution[open] summary { margin-bottom: 6px; }
+
+/* learn-by-doing: boxes to fill in inside the code */
+.blank {
+  font: inherit;
+  color: var(--color-code-text);
+  background: rgb(224 122 87 / 0.12);  /* a warm red-chalk tint, not grey */
+  border: none;
+  border-bottom: 2px solid var(--color-code-blank);
+  border-radius: 4px 4px 0 0;
+  padding: 0 3px;
+  margin: 0 1px;
+  max-width: 24ch;
+}
+.blank::placeholder { color: #9a988f; }
+.blank:focus { outline: 2px solid var(--color-code-blank); outline-offset: 1px; }
+.blank.ok { border-color: #7ee2a0; background: #1f3a2a; }
+.blank.bad { border-color: #ff9b91; background: #4a2320; }
+.blank.shown { border-color: #8ab4f8; background: #22324a; }
+.blank-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid #2f3035; font-size: .85rem; color: #e7e5df; }
+.blank-bar span { flex: 1 1 180px; }
+.blank-bar.done { color: #7ee2a0; }
+.blank-bar button { padding: 7px 12px; border-radius: 8px; border: 1px solid #4a4b50; background: #2a2b2f; color: #e7e5df; font-weight: 600; font-size: .85rem; }
+
+.check { font-size: .85rem; padding: 8px 12px; border-top: 1px solid #2f3035; }
+.check.checking { color: #c9c7c1; display: flex; align-items: center; gap: 8px; }
+.check.ok { color: #7ee2a0; }
+.check.warn { color: #f5c75a; }
+.check.bad { color: #ff9b91; }
+.check.other { color: #c9c7c1; }
+.check.bad summary { cursor: pointer; }
+.check pre { white-space: pre-wrap; font: .82rem/1.5 var(--mono); margin: 8px 0 2px; color: #f0c9c4; }
+.check code { background: #2a2b2f; color: inherit; }
+.spin { width: 12px; height: 12px; border: 2px solid #6b6a66; border-top-color: #e8e6e1; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* "Thiran is thinking" (owner's choice B, design/previews/step21d-orb-thinking.html): no card while Thiran thinks; the
+   original turning circle and square at the side, and the words "Thiran is thinking… ⌄" are the dropdown that shows
+   the AI's thinking live (open while it thinks, folded to "What Thiran thought ⌄" once the answer starts). */
+.msg.assistant.waiting { background: none; border-color: transparent; padding-left: 0; padding-right: 0; }
+.think-side { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 10px; color: var(--muted); font-size: .95rem; }
+.msg.waiting .think-side { margin: 0; }
+.think-anim:empty { display: none; }
+.thinking { flex: 1; min-width: 0; margin: 0; }
+.msg.waiting .thinking { padding-top: 14px; }  /* the words beside the middle of the turning circle */
+.thinking summary { display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px 2px 4px; border-radius: 8px; list-style: none; cursor: pointer; }
+.thinking summary::-webkit-details-marker { display: none; }
+.thinking summary:hover { background: var(--surface-2); color: var(--text); }
+.thinking .chev { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .2s; }
+.thinking[open] .chev { transform: rotate(180deg); }
+.thinking.empty summary { cursor: default; }
+.thinking.empty summary:hover { background: none; color: inherit; }
+.thinking.empty .chev, .thinking.empty .thinking-text { display: none; }
+.thinking .thinking-text { max-height: 220px; overflow: auto; white-space: pre-wrap; margin: 6px 0 0 4px; padding-left: 10px;
+  border-left: 2px solid var(--border); font-size: .86rem; }
+
+/* ---------- start-up loading screen (owner's design, design/previews/step3-loading.html) ---------- */
+
+.loading-screen { position: fixed; inset: var(--bar-h) 0 0; z-index: 50; display: grid; place-items: center; padding: 24px 16px;
+  background: var(--color-background); transition: opacity .6s var(--ease-enter); }
+.loading-screen.leaving { opacity: 0; }
+.loading-inner { text-align: center; }
+/* The picture area is wider than the circle: the ticks, the scale and the circuit sit around it. */
+.loading-stage { width: min(560px, 90vw, calc((100dvh - 190px) * 35428 / 37900)); aspect-ratio: 35428 / 37900; margin: 0 auto; }
+.loading-stage > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.loading-track { fill: var(--color-ink-shadow); }
+.loading-square { fill: var(--color-ink-ghost); }
+/* The ring follows the real loading (app.js); the number rides on its tip. */
+.loading-ring { fill: none; stroke: var(--color-primary); stroke-width: 130; stroke-linecap: round; stroke-dasharray: 100;
+  stroke-dashoffset: 100; transform-origin: 14114px 13174px; transform: rotate(-90deg); }
+.loading-pct { font: 600 1250px var(--font-mono); fill: var(--color-primary); text-anchor: middle; dominant-baseline: central; }
+.ld-ticks line { stroke: var(--color-ink-ghost); stroke-width: 46; transition: stroke .3s; }
+.ld-ticks line.long { stroke-width: 70; }
+.ld-ticks line.on { stroke: var(--color-primary); }
+/* Leonardo's scale under the drawing (24 palms make a man), its caption in his mirror writing. */
+.ld-scale line { stroke: var(--color-ink-faint); stroke-width: 40; }
+.ld-scale text { font: italic 640px var(--font-body); fill: var(--color-ink-ghost); text-anchor: middle; }
+.ld-construct line, .ld-construct circle { fill: none; stroke: var(--color-ink-shadow); stroke-width: 34; stroke-dasharray: 220 170; }
+/* Our circuit: the wire fills with current as Thiran loads, each part lights as the ring passes, the LED at 100%. */
+.ld-wire { fill: none; stroke: var(--color-border); stroke-width: 46; }
+.ld-wire-live { fill: none; stroke: var(--color-verdigris); stroke-width: 60; stroke-linecap: round; stroke-dasharray: 100;
+  stroke-dashoffset: 100; transform-origin: 14114px 13174px; transform: rotate(-90deg); }
+.ld-part { color: var(--color-ink-faint); transition: color .4s; }
+.ld-part rect { fill: var(--color-background); }
+.ld-part.on { color: var(--color-primary); }
+.ld-part.lit { color: var(--color-lamp); }
+/* The owner's pictures are black ink on white: turned around they become light ink on black (the dark teal machine
+   half becomes verdigris), and their black background lets the circle and square show through. */
+.loading-ink { filter: invert(1) hue-rotate(180deg) contrast(1.3) brightness(.95); mix-blend-mode: screen; }
+.loading-human { fill: var(--color-primary); }
+.loading-frame { opacity: 0; animation: loading-frame 7.5s infinite; }
+.loading-frame.f2 { animation-delay: 1.5s; }
+.loading-frame.f3 { animation-delay: 3s; }
+.loading-frame.f4 { animation-delay: 4.5s; }
+.loading-frame.f5 { animation-delay: 6s; }
+@keyframes loading-frame { 0% { opacity: 0; filter: blur(6px); } 6% { opacity: 1; filter: blur(0); } 19% { opacity: 1; filter: blur(0); }
+  25% { opacity: 0; filter: blur(6px); } 100% { opacity: 0; } }
+.loading-ink.loading-frame { animation-name: loading-frame-ink; }  /* keeps the ink filter while fading */
+@keyframes loading-frame-ink {
+  0% { opacity: 0; filter: invert(1) hue-rotate(180deg) contrast(1.3) brightness(.95) blur(6px); }
+  6%, 19% { opacity: 1; filter: invert(1) hue-rotate(180deg) contrast(1.3) brightness(.95) blur(0); }
+  25% { opacity: 0; filter: invert(1) hue-rotate(180deg) contrast(1.3) brightness(.95) blur(6px); }
+  100% { opacity: 0; } }
+.loading-title { margin: 8px 0 0; font-size: 1.6rem; font-weight: 600; }
+/* Under the name: a line about learning (owner's choice, design/previews/step5-loading-words.html, option 1). */
+.loading-motto { margin: 4px 0 0; color: var(--muted); font-style: italic; }
+.loading-small { margin: 6px 0 0; color: var(--color-muted); font-size: .9rem; }
+/* Read by screen readers only. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The thinking animation (owner's design): Leonardo's circle and square turn separately, each with a dot running round
+   it; in the centre அ, a component symbol, a number, a letter and the Thiran chip blink one after another (app.js). */
+.thinker { width: 56px; height: 56px; flex: none; overflow: visible; }
+.thinker .frame-line { fill: var(--color-ink-faint); }
+.thinker .bead { fill: var(--color-primary); }
+.thinker .turn-circle { transform-origin: 14114px 13174px; animation: think-turn 6s linear infinite; }
+.thinker .turn-square { transform-origin: 14114px 13174px; animation: think-turn 15s linear infinite reverse; }
+@keyframes think-turn { to { transform: rotate(360deg); } }
+.thinker text { text-anchor: middle; dominant-baseline: central; fill: var(--color-primary); font: 16500px var(--font-mono); }
+.thinker text.tamil { fill: var(--color-verdigris); font: 15500px "Noto Serif Tamil", "Nirmala UI", Latha, serif; }
+.thinker .glyph { color: var(--color-primary); }
+.typing { display: inline-flex; gap: 4px; padding: 6px 0; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; }
+.typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+.meta { font-size: .78rem; color: var(--muted); }
+/* Copy and Edit under the learner's messages, Copy and Rethink under answers (owner, 2026-10-16, step39 preview): the
+   buttons show on pointing or keyboard focus; the answer's model and speed stay in view beside them. */
+.macts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 4px; }
+.msg.user .macts { justify-content: flex-end; }
+.mact { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: none;
+  color: var(--color-muted); font: inherit; font-size: .85rem; cursor: pointer; opacity: 0; transition: opacity .15s, background-color .15s; }
+.mact svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.msg:hover .mact, .msg:focus-within .mact { opacity: 1; }
+.mact:hover { background: var(--color-surface-2); color: var(--color-text); }
+.mact:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.macts .meta { margin-left: 8px; }
+@media (hover: none) { .mact { opacity: 1; } }
+.msg.user:has(.edit-box) { width: min(560px, 86%); }
+.edit-box { width: 100%; }
+.edit-box textarea { width: 100%; min-height: 70px; padding: 9px 12px; border: 1px solid var(--color-primary); border-radius: 12px;
+  background: var(--color-surface); color: var(--color-text); font: inherit; resize: vertical; }
+.edit-box textarea:focus-visible { outline: none; box-shadow: 0 0 0 2px rgb(232 228 220 / .3); }
+.edit-box .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+.error { margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); font-size: .92rem; }
+
+/* ---------- composer ---------- */
+
+.composer {
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.preview { position: relative; display: inline-block; margin: 0 0 8px 4px; }
+.preview img { height: 72px; border-radius: 10px; display: block; border: 1px solid var(--border); }
+.preview button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: var(--text);
+  color: var(--bg);
+  line-height: 1;
+}
+.input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 4px;
+}
+.input-row textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 9px 4px;
+  max-height: 160px;
+  line-height: 1.4;
+  overflow-y: hidden;
+}
+.send-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  flex: none;
+  position: relative;
+  transition: background .4s;
+}
+.send-btn:disabled { opacity: .4; }
+/* An arrow, and a plain square while Thiran answers; the square stops the answer (owner, 2026-10-16,
+   owner mode/design/step39-owner-page.html: no face animation). */
+.send-btn svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round;
+  stroke-linejoin: round; }
+.send-btn .i-stop { display: none; fill: currentColor; stroke: none; }
+.send-btn.busy .i-send { display: none; }
+.send-btn.busy .i-stop { display: block; }
+.send-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.options { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 4px 0; font-size: .85rem; color: var(--muted); }
+
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch .track { width: 34px; height: 20px; border-radius: 999px; background: var(--border); position: relative; transition: background .15s; flex: none; }
+.switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-muted); transition: transform .15s; }
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { transform: translateX(14px); background: var(--color-on-primary); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Settings toggles (owner's choice, design/previews/step17-toggles.html, redrawn with Thiran's own values): a sunken
+   slot, a knob with three grip lines that slides across, and two lamps beside it: red lit while off, green lit while
+   on. The checkbox covers the whole switch and stays focusable. "Think harder" keeps its own Charge switch. */
+.hw { position: relative; display: inline-flex; flex: none; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+.hw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.hw::before, .hw::after { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--color-ink-shadow);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .7); transition: background .2s, box-shadow .2s; }
+.hw::before { order: 0; }
+.hw .slot { order: 1; position: relative; display: block; width: 78px; height: 30px; border-radius: 16px; background: var(--color-code-bg);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / .85), 0 0 0 1px var(--color-border); transition: box-shadow .2s; }
+.hw::after { order: 2; }
+.hw .knob { position: absolute; top: 3px; left: 3px; width: 36px; height: 24px; border-radius: 12px;
+  background: linear-gradient(90deg, rgb(0 0 0 / .45) 0 1px, transparent 1px 5px, rgb(0 0 0 / .45) 5px 6px, transparent 6px 10px,
+    rgb(0 0 0 / .45) 10px 11px) center / 11px 10px no-repeat, linear-gradient(var(--color-ink-ghost), var(--color-ink-shadow));
+  box-shadow: 0 1px 3px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .08); transition: left .22s var(--ease-enter); }
+.hw input:checked + .slot .knob { left: 39px; }
+.hw:not(:has(input:checked))::before { background: var(--color-danger); }
+.hw:has(input:checked)::after { background: var(--color-success); }
+.hw:hover .slot { box-shadow: inset 0 2px 6px rgb(0 0 0 / .85), 0 0 0 1px var(--color-border-strong); }
+.hw input:focus-visible + .slot { box-shadow: inset 0 2px 6px rgb(0 0 0 / .85), 0 0 0 2px var(--color-primary); }
+
+/* The chat toggles, Plan first and Think harder (owner's yes, 16 Dec 2026, reports/toggles-2026-12-16): a Material 3
+   style switch. The handle carries an icon (a bulb, a bolt) and springs across; a flat ring (a tint, no blur, no glow)
+   shows round it on hover and while pressed; the handle grows a little while pressed (.pressed, app.js). */
+.m3 { --on: var(--color-verdigris); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.m3.lamp { --on: var(--color-lamp); }
+.m3 input { position: absolute; opacity: 0; pointer-events: none; }
+.m3 .hit { position: relative; width: 52px; height: 40px; display: grid; align-items: center; flex: none; }
+.m3 .track { position: relative; width: 52px; height: 32px; border-radius: 999px; border: 2px solid var(--color-muted);
+  background: var(--color-surface); transition: background .3s, border-color .3s; }
+.m3 input:checked ~ .hit .track { background: var(--on); border-color: var(--on); }
+.m3 .slide { position: absolute; inset: 0; transition: transform .3s cubic-bezier(.175, .885, .32, 1.275); }
+.m3 input:checked ~ .hit .slide { transform: translateX(20px); }
+.m3 .ring { position: absolute; top: 50%; left: 14px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+  background: var(--color-text); opacity: 0; transform: scale(.5); transition: opacity .2s, transform .2s; pointer-events: none; }
+.m3 input:checked ~ .hit .ring { background: var(--on); }
+.m3:hover .ring { opacity: .08; transform: scale(1); }
+.m3.pressed .ring, .m3 input:focus-visible ~ .hit .ring { opacity: .16; transform: scale(1); }
+.m3 input:focus-visible ~ .hit .track { outline: 2px solid var(--on); outline-offset: 3px; }
+.m3 .handle { position: absolute; top: 50%; left: 2px; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%;
+  background: var(--color-muted); display: grid; place-items: center; overflow: hidden;
+  transition: width .3s var(--ease-spring), height .3s var(--ease-spring), margin .3s var(--ease-spring), left .3s var(--ease-spring), background .3s; }
+.m3 input:checked ~ .hit .handle { background: var(--color-on-primary); }
+.m3.pressed .handle { width: 28px; height: 28px; margin-top: -14px; left: 0; }
+.m3 .handle svg { position: absolute; width: 14px; height: 14px; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  transition: opacity .3s, transform .3s var(--ease-spring); }
+.m3 .handle .i-off { stroke: var(--color-surface); }
+.m3 .handle .i-on { stroke: var(--on); fill: var(--on); fill-opacity: .35; opacity: 0; transform: scale(.5) rotate(-45deg); }
+.m3 input:checked ~ .hit .handle .i-off { opacity: 0; transform: scale(.5) rotate(45deg); }
+.m3 input:checked ~ .hit .handle .i-on { opacity: 1; transform: none; }
+.m3 .word { transition: color .25s; }
+.m3 input:checked ~ .word { color: var(--on); }
+.m3 .swap { display: inline-grid; }
+.m3 .swap span { grid-area: 1 / 1; transition: opacity .3s var(--ease-enter), transform .3s var(--ease-enter); }
+.m3 .swap .on { opacity: 0; transform: translateY(.35em); }
+.m3 input:checked ~ .word .swap .off { opacity: 0; transform: translateY(-.35em); }
+.m3 input:checked ~ .word .swap .on { opacity: 1; transform: none; }
+
+/* ---------- sheets (dialogs) ---------- */
+
+.sheet {
+  width: min(520px, 100%);
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+  border: 1px solid var(--border);
+  border-radius: 22px 22px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.sheet::backdrop { background: rgba(0, 0, 0, .4); }
+@media (min-width: 640px) { .sheet { margin: auto; border-radius: 22px; } }
+.sheet h3 { margin: 0 0 4px; font-size: 1.15rem; }
+.sheet h3:focus { outline: none; }  /* a window opens with the focus on its title, not on Close */
+.sheet-note { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
+
+.model-list { display: grid; gap: 10px; margin-bottom: 14px; }
+.model-option {
+  text-align: left;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.model-option.current { border-color: var(--accent); background: var(--accent-soft); }
+.model-option strong { display: flex; align-items: center; gap: 8px; }
+.model-option span { color: var(--muted); font-size: .9rem; }
+
+.history-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 14px; max-height: 60dvh; overflow-y: auto; }
+.history-item { display: flex; align-items: stretch; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); }
+.history-item.current { border-color: var(--accent); background: var(--accent-soft); }
+.history-open { flex: 1; min-width: 0; text-align: left; padding: 11px 14px; border: none; background: none; color: inherit; }
+.history-open strong { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-open span { color: var(--muted); font-size: .85rem; }
+.history-delete { flex: none; width: 44px; border: none; background: none; color: var(--muted); font-size: 1.2rem; border-radius: 0 14px 14px 0; }
+.history-delete:hover { color: var(--bad); }
+.history-empty { color: var(--muted); font-size: .9rem; margin: 0; }
+
+/* ---------- pages beside the sidebar: Settings and Improve Thiran (owner's choice,
+   design/previews/step7-settings-improve.html). The chat, the banner and the message box step aside. ---------- */
+.app.page-mode #welcome, .app.page-mode #chat, .app.page-mode > .banner, .app.page-mode > .composer { display: none !important; }
+.shell.page-open #recentChats .side-item.active { background: none; color: var(--muted); font-weight: inherit; }  /* only the page is lit */
+.page { width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 0 48px; }
+.page-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+.page-head h2 { margin: 0; font-size: 1.9rem; font-weight: 600; line-height: 1.2; }
+.page-head p { margin: 4px 0 0; color: var(--color-muted); }
+.page-icon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--color-border);
+  border-radius: 12px; color: var(--color-verdigris); }
+.page-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.saved-note { color: var(--color-muted); font-size: .88rem; }
+
+/* Settings: three groups, one row per setting (name and a short note on the left, the control on the right) */
+.set-group { margin-top: 26px; }
+.set-group > h3 { margin: 0 0 8px; padding: 0 4px; font-size: .74rem; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--color-muted); }
+.set-card { border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
+.set-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; padding: 16px 18px; }
+.set-row + .set-row { border-top: 1px solid var(--color-border); }
+.set-row.stack { grid-template-columns: minmax(0, 1fr); }
+.set-name { display: block; font-weight: 600; }
+.set-note { display: block; margin-top: 2px; color: var(--color-muted); font-size: .9rem; line-height: 1.45; }
+.set-row select { min-width: 280px; max-width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--color-border);
+  background: var(--color-background); color: var(--color-text); font: inherit; }
+.set-row textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--color-border);
+  background: var(--color-background); color: var(--color-text); font: inherit; resize: vertical; }
+.set-row select:focus-visible, .set-row textarea:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+
+.tab-panel[hidden] { display: none; }
+/* Improve Thiran, one compact page (owner, 2026-10-16; owner mode/design/step39-owner-page.html): the numbers first,
+   what needs a decision, the buttons, the live log in view, the details folded to one line each. No charts. */
+.page.op { max-width: 880px; padding-top: 22px; }
+.op-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+.op-head h2 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.op-where { color: var(--color-muted); font-size: .95rem; }
+.op-link { margin-left: auto; padding: 4px 2px; border: 0; background: none; color: var(--color-muted); font: inherit; font-size: .9rem;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.op-link:hover, .op-link[aria-expanded="true"] { color: var(--color-text); }
+.op-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+.op-how { margin: 0 0 14px; padding: 10px 16px; border: 1px solid var(--color-border); border-radius: 12px; font-size: .95rem; }
+.op-how ol { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
+.op-how b { font-weight: 600; }
+.op-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 190px; border: 1px solid var(--color-border);
+  border-radius: 12px; overflow: hidden; }
+.op-stat { min-width: 0; padding: 12px 16px 13px; border-right: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.op-stat:nth-child(3n) { border-right: 0; }
+.op-stat:nth-last-child(-n+3) { border-bottom: 0; }
+.op-stat .k, .op-sec, .op-table th { font-family: var(--font-mono); font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--color-muted); }
+.op-stat .k { font-size: .68rem; }
+.op-stat .v { margin-top: 3px; font: 600 1.25rem/1.25 var(--font-mono); overflow-wrap: anywhere; }
+.op-stat .v small { font-size: .8rem; font-weight: 400; color: var(--color-muted); }
+.op-stat .s { margin-top: 2px; color: var(--color-muted); font-size: .88rem; line-height: 1.4; }
+.op-meter { height: 3px; margin-top: 7px; border-radius: 2px; background: var(--color-border); overflow: hidden; }
+.op-meter i { display: block; height: 100%; background: var(--color-verdigris); transition: width .6s var(--ease-calm); }
+.op-meter.high i { background: var(--color-warning); }
+.op-sec { margin: 22px 0 8px; font-size: .72rem; }
+.op-needs { border: 1px solid var(--color-border); border-radius: 12px; }
+.op-need { display: flex; align-items: center; gap: 14px; padding: 11px 16px; }
+.op-need + .op-need { border-top: 1px solid var(--color-border); }
+.op-need .t { flex: 1; min-width: 0; }
+.op-need .t b { font-weight: 600; }
+.op-need .t small { display: block; color: var(--color-muted); font-size: .88rem; }
+.op-need.quiet { color: var(--color-muted); }
+.op-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.op-run select, .op-night select { min-height: 38px; padding: 0 10px; border: 1px solid var(--color-border-strong); border-radius: 12px;
+  background: var(--color-surface); color: var(--color-text); font: .88rem var(--font-mono); }
+.op-run select:focus-visible, .op-night select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.op-run select:disabled { opacity: .45; cursor: not-allowed; }
+.op-run .stop:hover, .btn-small.deny:hover { color: var(--color-danger); border-color: var(--color-danger); background: var(--color-danger-soft); }
+.op-night { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--color-surface); font-size: .92rem; }
+.op-night p { margin: 0 0 6px; }
+.op-night-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--color-muted); }
+.op-night-row label { display: inline-flex; align-items: center; gap: 8px; }
+.op-log .live-body { min-height: 140px; }
+.op-folds { display: grid; gap: 8px; }
+.op-fold { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 16px; border: 1px solid var(--color-border);
+  border-radius: 12px; background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s; }
+.op-fold:hover { border-color: var(--color-border-strong); }
+.op-fold:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.op-fold[aria-expanded="true"] { border-radius: 12px 12px 0 0; }
+.op-fold b { min-width: 150px; font-weight: 600; }
+.op-sum { flex: 1; min-width: 0; color: var(--color-muted); font: .86rem var(--font-mono); }
+.op-chev { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+  stroke-linejoin: round; color: var(--color-muted); transition: transform .2s; }
+.op-fold[aria-expanded="true"] .op-chev { transform: rotate(90deg); }
+.op-panel { margin-top: -8px; padding: 4px 16px 14px; border: 1px solid var(--color-border); border-top: 0; border-radius: 0 0 12px 12px; }
+.op-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.op-table th { padding: 8px 10px 6px 0; font-size: .66rem; text-align: left; border-bottom: 1px solid var(--color-border); }
+.op-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.op-table tr:last-child td { border-bottom: 0; }
+.op-table .n { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+.op-rule { padding: 0; border: 0; background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.op-rule:hover { text-decoration: underline; text-underline-offset: 3px; }
+.op-rule:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+.op-acts { text-align: right; white-space: nowrap; }
+.op-acts .btn-small, .op-need .btn-small, .op-foot .btn-small { min-height: 32px; padding: 2px 12px; font-size: .88rem; }
+.op-acts .btn-small + .btn-small { margin-left: 6px; }
+.op-more td { padding-top: 0; color: var(--color-muted); font-size: .9rem; }
+.op-more p { margin: 0 0 4px; }
+.op-more ul { margin: 4px 0 0; padding-left: 20px; }
+.op-mono { margin: 6px 0; color: var(--color-muted); font: .82rem/1.5 var(--font-mono); }
+.op-tag { display: inline-block; padding: 0 8px; border: 1px solid transparent; border-radius: 999px; font: 600 .72rem/1.6 var(--font-mono);
+  white-space: nowrap; }
+.op-tag.on { border-color: rgb(140 203 126 / .35); color: var(--color-success); }
+.op-tag.wait { border-color: rgb(95 184 165 / .45); color: var(--color-verdigris); }
+.op-tag.off { border-color: var(--color-border-strong); color: var(--color-muted); }
+.op-tag.bad { border-color: rgb(240 138 122 / .45); color: var(--color-danger); }
+.op-kinds { margin: 4px 0 8px; padding: 0; list-style: none; font-size: .92rem; }
+.op-kinds li { display: flex; gap: 10px; padding: 5px 0; border-top: 1px solid var(--color-border); }
+.op-kinds li span { flex: 1; }
+.op-kinds li b { font: 600 .84rem var(--font-mono); }
+.op-report .lesson-label { margin-top: 14px; }
+.op-stories { margin-top: 10px; }
+.op-stories summary { min-height: 32px; color: var(--color-muted); font-size: .92rem; cursor: pointer; }
+.op-stories summary:hover { color: var(--color-text); }
+.op-stories summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+.op-stories .stories { margin-top: 10px; }
+.op-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.op-panel .lesson { padding: 10px 0 0; border: 0; border-radius: 0; background: none; }  /* add-ons' cards, flat inside a fold */
+.op-panel .send { padding-top: 10px; }
+@media (max-width: 640px) {
+  .op-stats { grid-template-columns: minmax(0, 1fr); }
+  .op-stat { border-right: 0; }
+  .op-stat:nth-last-child(-n+3) { border-bottom: 1px solid var(--color-border); }
+  .op-stat:last-child { border-bottom: 0; }
+  .op-fold b { min-width: 0; }
+}
+
+
+/* Thiran's lessons (self-improve). The Improve Thiran entry lives in the sidebar (.side-item.improve). */
+.improve-badge { background: var(--color-verdigris); color: var(--color-on-primary); border-radius: 999px; padding: 0 8px; font-size: .78rem; font-weight: 600; line-height: 1.5; }
+.lessons-guesses { margin: 14px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.lesson { border: 1px solid var(--border); border-radius: 16px; background: var(--color-surface); padding: 16px 18px; line-height: 1.55; }
+.btn-small { min-height: 36px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--color-border); background: none;
+  color: var(--color-muted); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.btn-small:hover { color: var(--color-text); border-color: var(--color-border-strong); }
+.btn-small.stop:hover { color: var(--color-danger); }
+.btn-small:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.lesson-label { margin: 12px 0 2px; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.lesson-label:first-child { margin-top: 0; }
+.lesson p { margin: 0; }
+
+.lesson-small { color: var(--muted); font-size: .9rem; }
+.lesson details { margin-top: 10px; font-size: .9rem; color: var(--muted); }
+.lesson details summary { cursor: pointer; }
+.lesson details ul { margin: 6px 0 0; padding-left: 20px; }
+.lesson-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.lesson-actions button { flex: 1 1 180px; padding: 11px 14px; font-weight: 600; }
+
+.lesson-actions .deny { color: var(--bad); }
+
+
+.stories { display: grid; gap: 10px; }
+.story-round { margin: 8px 0 0; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+.story { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-background); }
+.story-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.story-head strong { font-weight: 600; }
+.story-pill { flex: none; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: var(--color-surface-2); color: var(--color-muted); }
+.story-pill.fixed { color: var(--color-verdigris); }
+.story-pill.open { color: var(--color-warning); }
+.story-pill.waiting { color: var(--color-primary); }
+.story-q { margin: 0; color: var(--color-muted); font-size: .9rem; }
+.story-step { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid var(--color-border); }
+.story-step > span { font-size: .78rem; font-weight: 700; color: var(--color-muted); }
+.story-step p { margin: 0; font-size: .95rem; }
+.story-step.wrong { border-left-color: var(--color-danger); }
+.story-step.fixed { border-left-color: var(--color-verdigris); }
+.story-step.open { border-left-color: var(--color-warning); }
+.story-code { margin: 4px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--color-code-bg); color: var(--color-code-text);
+  font: .8rem/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Send report (owner's design, design/previews/step11-send-report.html): what goes in and what never does, the exact
+   text, and how sending works. The person sends it; Thiran AI never does. */
+.send { display: grid; gap: 12px; }
+.send h3 { margin: 0; font-size: 1.15rem; font-weight: 600; }
+.send p { margin: 0; }
+.inout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.inout > div { border: 1px solid var(--color-border); border-radius: 12px; padding: 10px 14px; }
+.inout b { display: block; font-size: .82rem; font-weight: 700; margin-bottom: 4px; }
+.inout ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: .93rem; }
+.inout .yes b { color: var(--color-verdigris); }
+.inout .no b { color: var(--color-danger); }
+.kept { display: grid; gap: 6px; }
+.kept-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px;
+  border: 1px solid var(--color-border); border-radius: 12px; cursor: pointer; }
+.kept-row input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+.kept-row span { color: var(--color-muted); font-size: .88rem; }
+.send-count { font-weight: 400; color: var(--color-muted); }
+.send-text { max-height: 420px; overflow: auto; margin: 0; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 12px;
+  background: var(--color-code-bg); color: var(--color-code-text); font: .8rem/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.send-text:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.send-steps { margin: 0; padding-left: 22px; display: grid; gap: 2px; }
+.send-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.send-actions button { flex: 1 1 200px; padding: 11px 14px; font-weight: 600; }
+.send-actions button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 560px) { .inout { grid-template-columns: 1fr; } }
+
+/* The live log, in the page and always open (owner, 2026-10-16: "I like to see those logs and see what it thinks"):
+   each question with ✓ or ✗, the problem under a wrong answer, and the rule tests. "Show as printed" shows the tool's
+   own lines unchanged. */
+.live { border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-code-bg); }
+.live-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--color-border); }
+.live-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--color-ink-faint); }
+.live.running .live-dot { background: var(--color-verdigris); animation: live-ping 1.6s infinite; }
+@keyframes live-ping { 0% { box-shadow: 0 0 0 0 rgb(95 184 165 / .6); } 70%, 100% { box-shadow: 0 0 0 8px rgb(95 184 165 / 0); } }
+.live-title { flex: 1; min-width: 0; }
+.live-title strong { font-weight: 600; }
+.live-title span { display: block; color: var(--color-muted); font-size: .85rem; }
+.live-head button { flex: none; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--color-border); background: none;
+  color: var(--color-muted); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.live-head button:hover { color: var(--color-text); }
+.live-head button[aria-pressed="true"] { color: var(--color-text); border-color: var(--color-border-strong); }
+.live-head .stop:hover { color: var(--color-danger); }
+
+/* chart and lines together stay under half the screen */
+.live-body { min-height: 120px; max-height: 360px; overflow: auto; padding: 8px 14px 12px; font: .8rem/1.6 var(--font-mono); color: var(--color-code-text); }
+.live-body:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.live-body.raw { white-space: pre-wrap; color: var(--color-muted); }
+.log-step { margin: 8px 0 2px; color: var(--color-code-fn); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.log-q { display: grid; grid-template-columns: 1.2em 2.8em 9em minmax(0, 1fr) 3.2em; gap: 8px; align-items: baseline; }
+.log-q .mark { font-weight: 700; }
+.log-q.ok .mark { color: var(--color-verdigris); }
+.log-q.bad .mark { color: var(--color-danger); }
+.log-q .n, .log-q .secs { color: var(--color-muted); text-align: right; }
+.log-q .kind { color: var(--color-code-const); overflow: hidden; text-overflow: ellipsis; }
+.log-problem { padding-left: calc(1.2em + 2.8em + 16px); color: var(--color-danger); opacity: .85; }
+.log-type { margin-top: 6px; color: var(--color-lamp); }
+.log-line { color: var(--color-muted); padding-left: 1em; }
+.log-result { padding-left: 1em; color: var(--color-warning); }
+.log-result.ok { color: var(--color-verdigris); }
+.night-plan { margin: 12px 0 8px; padding-left: 22px; }
+.night-plan li.now { font-weight: 700; color: var(--accent); }
+.lessons-old summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+
+/* "Your learning" on the new-chat page: one square per day, weeks as columns, darker on days the learner asked more.
+   Squares wave in, a bubble glides between squares, the total rolls digit by digit (from the calendar the owner chose). */
+.learning { --cell: 12px; --gap: 2px; position: relative; overflow-x: clip; margin: 18px 0 0; padding: 12px 14px; text-align: left;
+  border: 1px solid var(--border); border-radius: 14px; line-height: 1.45; }
+.learning .lesson-label { margin: 0 0 2px; }
+.pr-sum { margin: 0 0 8px; }
+.pr-sum strong { font-weight: 600; }
+.pr-period { color: var(--muted); }
+.pr-scroll { overflow-x: auto; padding-bottom: 4px; }
+.pr-canvas { display: grid; grid-template-columns: 0 auto; grid-template-rows: auto auto; gap: 4px 0; width: max-content; }
+.pr-months { grid-column: 2; position: relative; height: 1.2em; font-size: .78rem; color: var(--muted); }
+.pr-months span { position: absolute; left: calc(var(--col) * (var(--cell) + var(--gap))); }
+.pr-grid { grid-row: 2; grid-column: 2; display: grid; grid-template-rows: repeat(7, var(--cell)); grid-auto-flow: column; grid-auto-columns: var(--cell); gap: var(--gap); }
+.pr-cell { width: var(--cell); height: var(--cell); border-radius: 3px; background: var(--shade, var(--color-calendar-0));
+  transition: background .45s var(--ease-enter) var(--sweep, 0ms), opacity .2s; }
+.pr-cell.empty { background: transparent; }
+/* The day under the mouse (or the keyboard) gets a white outline, so it is clear which one the bubble is about. */
+.pr-cell:not(.empty):hover, .pr-cell:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; position: relative; z-index: 1; }
+.pr-cell[data-level="1"] { --shade: var(--color-calendar-1); }
+.pr-cell[data-level="2"] { --shade: var(--color-calendar-2); }
+.pr-cell[data-level="3"] { --shade: var(--color-calendar-3); }
+.pr-cell[data-level="4"] { --shade: var(--color-calendar-4); }
+.pr-grid:not(.shown) .pr-cell { opacity: 0; }
+.pr-grid.shown .pr-cell { animation: pr-pop .6s var(--ease-spring) var(--wave) both; }
+@keyframes pr-pop { from { opacity: 0; transform: scale(.4); } }
+.pr-grid[data-hl] .pr-cell:not(.empty) { opacity: .18; }
+.pr-grid[data-hl="0"] .pr-cell[data-level="0"], .pr-grid[data-hl="1"] .pr-cell[data-level="1"],
+.pr-grid[data-hl="2"] .pr-cell[data-level="2"], .pr-grid[data-hl="3"] .pr-cell[data-level="3"],
+.pr-grid[data-hl="4"] .pr-cell[data-level="4"] { opacity: 1; }
+.pr-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;
+  font-size: .82rem; color: var(--muted); }
+.pr-scale { display: inline-flex; align-items: center; gap: 4px; }
+.pr-scale button { width: 14px; height: 14px; border-radius: 3px; border: 0; padding: 0; background: var(--shade); }
+.pr-scale button[aria-pressed="true"] { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.pr-tip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0;
+  transition: transform .4s var(--ease-spring), opacity .18s; }
+.pr-tip.open { opacity: 1; }
+.pr-bubble { transform: translate(-50%, calc(-100% - 8px)); padding: 6px 10px; border-radius: 10px; white-space: nowrap;
+  background: var(--color-primary); color: var(--color-on-primary); font-size: .88rem; line-height: 1.3; box-shadow: var(--shadow-md); }
+.pr-bubble strong { display: block; font-weight: 600; }
+.roll { display: inline-flex; height: 1.2em; overflow: hidden; vertical-align: bottom; font-weight: 600; }
+.roll i { font-style: normal; display: inline-block; height: 1.2em; overflow: hidden; }
+.roll i span { display: block; transition: transform .6s var(--ease-enter); }
+.roll i b { display: block; height: 1.2em; font-weight: 600; }
+.lessons-old .lesson { margin-top: 12px; }
+
+.field { display: block; border: none; padding: 0; margin: 0 0 16px; }
+.field legend, .field .label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; padding: 0; }
+.field select, .field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.field textarea { resize: vertical; }
+.field.switch { display: flex; align-items: center; gap: 10px; }
+
+
+/* "Explain things for" (owner's choice, design/previews/step13-level-picker.html): each mode in its own colour from the
+   palette (Kid lamp yellow, Beginner verdigris, Maker lapis) with an icon. The chosen one is filled with its colour;
+   hovering outlines it in its colour and flips the label over (after the owner's "hover gradient nav bar", in plain CSS). */
+.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 360px; padding: 4px;
+  border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-background); }
+.levels label { position: relative; display: block; cursor: pointer; perspective: 600px; border-radius: 10px; }
+.levels input { position: absolute; opacity: 0; pointer-events: none; }
+.levels .kid { --c: var(--color-lamp); --glow: 242 193 78; }
+.levels .beginner { --c: var(--color-verdigris); --glow: 95 184 165; }
+.levels .maker { --c: var(--color-code-const); --glow: 130 168 230; }
+.levels .glow { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; opacity: 0; transform: scale(.8);
+  background: radial-gradient(circle, rgb(var(--glow) / .28) 0%, rgb(var(--glow) / .10) 50%, rgb(var(--glow) / 0) 100%);
+  transition: opacity .5s cubic-bezier(.4, 0, .2, 1), transform .5s var(--ease-spring); }
+.levels .glow { display: none; }  /* no glow anywhere (owner, 2026-10-17): pointing outlines the card in its colour */
+.levels label:hover .card { border-color: var(--c); }
+.levels .card { position: relative; display: grid; border-radius: 10px; border: 1px solid transparent; transition: background .25s, border-color .25s; }
+.levels .face { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 10px;
+  color: var(--color-muted); font-weight: 600; font-size: .95rem; backface-visibility: hidden;
+  transition: transform .5s var(--ease-spring), opacity .3s, color .25s; }
+.levels .front { transform-origin: center bottom; }
+.levels .back { transform-origin: center top; transform: rotateX(90deg); opacity: 0; }
+.levels label:hover .front { transform: rotateX(-90deg); opacity: 0; }
+.levels label:hover .back { transform: rotateX(0); opacity: 1; }
+.levels .face svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.levels label:hover .face { color: var(--color-text); }
+.levels label:hover .face svg { color: var(--c); }
+.levels input:checked + .card { background: rgb(var(--glow) / .16); border-color: var(--c); }
+.levels input:checked + .card .face { color: var(--c); }
+/* The dot's place is always kept (only the chosen mode's dot is coloured), so choosing another mode never squeezes
+   the words beside it (owner, step14b). */
+.levels .front::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.levels input:checked + .card .front::after { background: var(--c); }
+/* What the chosen mode means, in one place as tall as the longest explanation: the row never grows or shrinks. */
+#levelNote { display: grid; }
+#levelNote .ln { grid-area: 1 / 1; visibility: hidden; }
+#levelNote .ln.on { visibility: visible; }
+.levels input:focus-visible + .card { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.sheet-actions { display: flex; gap: 10px; }
+.sheet-actions .btn-primary { flex: 1; }
+
+/* Thiran's short messages (owner's choice A, design/previews/step25-toast.html): a small, quiet dark card with a
+   green-blue dot that slides in at the bottom right and slides away after about 3 seconds. */
+.toast { position: fixed; right: 20px; bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center;
+  gap: 8px; max-width: min(340px, calc(100% - 40px)); padding: 7px 12px; border: 1px solid var(--color-border-strong); border-radius: 10px;
+  background: var(--color-surface); color: var(--color-muted); font-size: .85rem; line-height: 1.35; box-shadow: var(--shadow-md);
+  opacity: 0; visibility: hidden; transform: translateX(calc(100% + 28px)); pointer-events: none;
+  transition: transform .45s var(--ease-enter), opacity .3s, visibility 0s .45s; }
+.toast.in { opacity: 1; visibility: visible; transform: none; transition: transform .45s var(--ease-enter), opacity .3s, visibility 0s; }
+.toast::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--color-verdigris); }
+
+/* Dropdowns (owner's choice, after the pasted shadcn select; design/previews/step15-dropdowns.html): the choice with an icon on a button; the list
+   opens with a soft zoom from the button, a verdigris check at the chosen item. The real <select> stays hidden. */
+.msel { position: relative; display: inline-block; max-width: 100%; }
+/* The real <select>, kept for its value and events; doubled class so the older select styles (widths) cannot widen it. */
+.msel > .msel-native { position: absolute; top: 0; left: 0; width: 1px; min-width: 0; height: 1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.msel svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.msel > .msel-trigger { display: inline-flex; font-weight: 400; align-items: center; gap: 8px; min-width: 220px; max-width: 100%; min-height: 40px; padding: 8px 12px;
+  border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-background); color: var(--color-text);
+  font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.msel-trigger:hover { border-color: var(--color-border-strong); }
+.msel.open .msel-trigger { border-color: var(--color-border-strong); background: var(--color-surface-2); }
+.msel-trigger:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.msel-trigger:disabled { opacity: .45; cursor: not-allowed; }
+.msel-icon { width: 16px; height: 16px; flex: none; color: var(--color-muted); }
+.msel-value { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msel-chev { width: 16px; height: 16px; flex: none; opacity: .6; transition: transform .2s var(--ease-spring); }
+.msel.open .msel-chev { transform: rotate(180deg); }
+.msel-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 100%; max-height: 320px; overflow: auto; padding: 4px;
+  border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-surface); box-shadow: var(--shadow-md);
+  opacity: 0; transform: translateY(-4px) scale(.96); transform-origin: top right; transition: opacity .14s ease-out, transform .16s var(--ease-enter); }
+.msel.up .msel-list { top: auto; bottom: calc(100% + 6px); transform-origin: bottom right; transform: translateY(4px) scale(.96); }
+.msel.open .msel-list { opacity: 1; transform: none; }
+.msel-list:focus { outline: none; }
+.msel-list [role="option"] { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 8px; cursor: pointer;
+  white-space: nowrap; color: var(--color-text); }
+.msel-list [role="option"].active { background: var(--color-surface-2); }
+.msel-list [role="option"].off { opacity: .45; cursor: not-allowed; }
+.msel-check { width: 16px; height: 16px; flex: none; color: var(--color-verdigris); visibility: hidden; }
+.msel-list [aria-selected="true"] { font-weight: 600; }
+.msel-list [aria-selected="true"] .msel-check { visibility: visible; }
+
+/* Action buttons (owner's choice, after a pasted "interactive hover button"; design/previews/step16-buttons.html):
+   a pill with a small dot; on hover the dot grows to fill it, the label slides out to the right and comes back with
+   an arrow. .hb = a normal action; .hb.main = the main action; .hb.no = "no" or "stop". The tripled class wins over
+   the older button styles of each place (night shift, rules, Share, chat). app.js wraps the buttons. */
+.hb.hb.hb { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 36px; padding: 6px 16px; border: 1px solid var(--color-border-strong); border-radius: 14px;
+  background: color-mix(in srgb, var(--color-text) 3%, transparent); color: var(--color-text); font: inherit; font-weight: 600;
+  cursor: pointer; transition: background-color .18s var(--ease-calm), border-color .3s, box-shadow .3s, transform .18s var(--ease-calm); }
+.hb.hb.hb:hover { border-color: var(--color-verdigris); background-color: rgb(95 184 165 / .08); }
+.hb.hb.hb:active { transform: scale(.97); transition-duration: .1s; }
+.hb.hb.hb.no { color: var(--color-danger); }
+.hb.hb.hb.no:hover { border-color: var(--color-danger); background-color: var(--color-danger-soft); }
+.hb .hb-dot, .hb .hb-hover { display: none; }  /* the growing dot and the sliding arrow are gone (calm buttons) */
+.hb .hb-text { display: inline; }
+.hb:focus-visible { outline: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent); outline-offset: 2px; }
+.hb:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+/* The smaller version (rule cards, the live log, the banner, chat). */
+.hb.hb.hb.compact { min-height: 32px; padding: 4px 14px; font-size: .88rem; }
+.hb.hb.hb[aria-pressed="true"] { border-color: var(--color-primary); }  /* "Show as printed" while it is on */
+
+/* ---------- calm buttons (owner's choice A + D, 2026-10-11, design/previews/step28-29) ----------
+   Every button that is not kept as it was: a calm outline with a faint fill, 14px corners, a green outline and tint
+   when pointed at (no glow anywhere, owner 2026-10-17), a tiny press, and never a white fill. Kept as they were: the top bar's Chats | Improve Thiran
+   (glow and flip), the Kid / Beginner / Maker picker, the toggles and the send button. The Practice Lab's and the
+   circuit picture's buttons get the same look in lab.css. */
+.btn-primary, .btn-ghost, .btn-small, .blank-bar button, .lesson-actions button, .send-actions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px 16px;
+  border: 1px solid var(--color-border-strong); border-radius: 14px; background: color-mix(in srgb, var(--color-text) 3%, transparent);
+  color: var(--color-text); font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+  transition: background-color .18s var(--ease-calm), border-color .3s, box-shadow .3s, transform .18s var(--ease-calm); }
+.btn-primary:hover, .btn-ghost:hover, .btn-small:hover, .blank-bar button:hover, .lesson-actions button:hover, .send-actions button:hover {
+  border-color: var(--color-verdigris); background-color: rgb(95 184 165 / .08); color: var(--color-text); }
+.btn-primary:active, .btn-ghost:active, .btn-small:active, .blank-bar button:active, .lesson-actions button:active, .send-actions button:active {
+  transform: scale(.97); transition-duration: .1s; }
+.btn-primary:focus-visible, .btn-ghost:focus-visible, .btn-small:focus-visible, .blank-bar button:focus-visible,
+.lesson-actions button:focus-visible, .send-actions button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent); outline-offset: 2px; }
+.btn-primary:disabled, .btn-ghost:disabled, .btn-small:disabled, .blank-bar button:disabled, .lesson-actions button:disabled,
+.send-actions button:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+.blank-bar button { min-height: 32px; padding: 4px 14px; font-size: .85rem; }
+.btn-small.stop:hover, .lesson-actions .deny:hover { color: var(--color-danger); border-color: var(--color-danger); background-color: var(--color-danger-soft); }
+.lesson-actions .deny { color: var(--bad); }
+
+/* "Your log" (owner, 2026-10-12, design/previews/step33-learning-skyline.html): a year of learning as a heat map that
+   folds up into a skyline, and a few numbers that motivate: the learner's, how they are doing, what Thiran did. */
+.sky-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.sky-head h3 { margin: 0; font-size: 1.05rem; font-weight: 400; }
+.sky-head h3 strong { font-weight: 600; }
+.sky-switch { position: relative; display: inline-flex; padding: 3px; border-radius: 10px; background: var(--color-surface-2); }
+.sky-switch button { position: relative; z-index: 1; min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px;
+  background: none; color: var(--color-muted); font: inherit; font-size: .9rem; cursor: pointer; transition: color .4s var(--ease-calm); }
+.sky-switch button[aria-pressed="true"] { color: var(--color-text); }
+.sky-switch button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.sky-switch .knob { position: absolute; top: 3px; bottom: 3px; left: 3px; width: var(--w, 60px); border-radius: 8px;
+  background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-border-strong);
+  transform: translateX(var(--x, 0)); transition: transform .5s var(--ease-calm), width .5s var(--ease-calm); }
+.sky-stage { position: relative; height: 140px; }
+.sky-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: none; border-radius: 8px; }
+.sky-stage canvas:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.sky-tip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .15s;
+  padding: 5px 9px; border-radius: 8px; background: var(--color-primary); color: var(--color-on-primary); font-size: .82rem;
+  white-space: nowrap; transform: translate(-50%, calc(-100% - 8px)); }
+.sky-tip.open { opacity: 1; }
+.sky-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px;
+  font-size: .82rem; color: var(--color-muted); }
+.sky-scale { display: inline-flex; align-items: center; gap: 4px; }
+.sky-scale i { width: 12px; height: 12px; border-radius: 3px; background: var(--shade); }
+.cheer { margin: 16px 0 6px; font-size: 1.05rem; }
+.cheer strong { color: var(--color-calendar-4); font-weight: 600; }
+.tiles-label { margin: 14px 0 6px; font-size: .82rem; font-weight: 700; color: var(--color-muted); }
+.tiles { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; }
+.tile { padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 12px; }
+.tile b { display: block; font-size: 1.6rem; font-weight: 600; line-height: 1.15; color: var(--color-calendar-4); }
+.tile span { color: var(--color-muted); font-size: .88rem; }
+.tile small { display: block; color: var(--color-muted); font-size: .8rem; }
+.log-practice { margin-top: 18px; }
+@media (max-width: 620px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* Scrollbars that blend with the matte black (owner, 2026-10-12): thin, no track, no arrows, a quiet bar that
+   brightens a little while the pointer is over its area. */
+::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-thumb { border-radius: 8px; background: var(--color-ink-ghost); border: 2px solid transparent; background-clip: padding-box; }
+:hover::-webkit-scrollbar-thumb { background-color: var(--color-border-strong); }
+::-webkit-scrollbar-thumb:active { background-color: var(--color-ink-faint); }
+
+/* Current code and current board (owner, design/previews/step34-current-code-circuit.html): two calm buttons on the
+   right of the chat, the code button verdigris and the board button amber on hover and while its panel is open;
+   their names in a small ghost box. */
+.work-rail { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 6; display: flex;
+  flex-direction: column; gap: 8px; }
+.work-rail[hidden], .app.page-mode .work-rail { display: none; }
+.app.has-rail { --gutter: max(64px, calc((100% - 820px) / 2)); }  /* the buttons never sit over the messages */
+.work-rail button { --c: var(--color-verdigris); --glow: 95 184 165; position: relative; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 14px; cursor: pointer; border: 1px solid var(--color-border-strong);
+  background: rgb(255 255 255 / .03); color: var(--color-text);
+  transition: box-shadow .3s var(--ease-calm), transform .15s var(--ease-calm), border-color .3s; }
+.work-rail button[hidden] { display: none; }
+.work-rail button.board { --c: var(--color-warning); --glow: 233 179 90; }
+.work-rail button:hover { border-color: var(--c); color: var(--c); }
+.work-rail button:active { transform: scale(.97); }
+.work-rail button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.work-rail button[aria-pressed="true"] { border-color: var(--c); color: var(--c); }
+.work-rail svg.i, .work-panel svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round; }
+.work-rail .lbl { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap;
+  pointer-events: none; padding: 2px 7px; border-radius: 7px; border: 1px solid var(--color-border-strong);
+  background: var(--color-background); color: var(--color-text); font-size: .74rem; opacity: 0; transition: opacity .15s; }
+.work-rail button:hover .lbl, .work-rail button:focus-visible .lbl { opacity: 1; }
+
+/* The side panel: like the sidebar on the other side, matte black with one thin line, the same slide. It takes its
+   width from the window, so the chat column (with the message box under the messages) makes room and re-centres. */
+.work-panel { --work-w: clamp(440px, 40vw, 680px); position: relative; flex: none; width: 0; overflow: hidden; display: flex;
+  background: var(--color-background); border-left: 0 solid var(--color-border); opacity: 0;
+  transition: width .36s var(--ease-drawer), opacity .25s; }
+.shell.work-open .work-panel { width: var(--work-w); opacity: 1; border-left-width: 1px; }
+.shell.resizing .work-panel, .shell.resizing .app { transition: none; }
+.shell.resizing { cursor: col-resize; user-select: none; }
+.work-in { flex: none; width: var(--work-w); height: 100%; display: flex; flex-direction: column; min-height: 0; padding: 12px;
+  box-sizing: border-box; }  /* a fixed width: nothing inside re-wraps while it slides */
+.work-grip { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; z-index: 2; cursor: col-resize; touch-action: none; }
+.work-grip::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: transparent;
+  transition: background .2s, box-shadow .2s; }
+.work-grip:hover::after, .shell.resizing .work-grip::after, .work-grip:focus-visible::after { background: var(--color-verdigris); }
+.work-grip:focus-visible { outline: none; }
+.work-head { display: flex; align-items: center; gap: 4px; padding: 0 0 6px; }
+.work-head strong { flex: 1; padding: 0 10px; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--color-muted); }
+.work-from { margin: 0 10px 10px; color: var(--color-muted); font-size: .85rem; }
+.work-body { flex: 1; min-height: 0; overflow: auto; }
+.work-body .code { margin: 0; }
+.work-body input.blank { pointer-events: none; }  /* the panel mirrors the chat: blanks are filled in the chat */
+.work-body .pic-slot, .work-body .pic-host { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); cursor: zoom-in; }
+.work-body .pic-reveal { border: 1px solid var(--border); border-radius: 14px; }
+.work-lab { margin-top: 10px; }
+.work-note { margin: 8px 10px 0; color: var(--color-muted); font-size: .82rem; }
+
+/* "Show in the chat": what the panel shows is outlined for a moment where it stands in the chat */
+.work-flash { animation: work-flash 1.6s var(--ease-calm); }
+@keyframes work-flash { 0%, 40% { box-shadow: 0 0 0 2px var(--color-verdigris); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+
+/* The first time the window closes (owner's choice A, design/previews/step35-tray-first-close.html): Thiran keeps
+   running by the clock. A little picture of the corner by the clock with Thiran's icon lit, three short points. */
+.tray-note svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round;
+  stroke-linejoin: round; }
+.tray-note .corner { display: flex; align-items: center; justify-content: flex-end; gap: 14px; height: 48px; margin: 0 0 14px;
+  padding: 0 14px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-background);
+  color: var(--color-muted); font: .78rem/1.2 var(--font-mono); }
+.tray-note .corner .tag { margin-right: auto; color: var(--color-verdigris); font-family: var(--font-body); font-size: .85rem; }
+.tray-note .corner .sys { display: flex; gap: 10px; }
+.tray-note .corner .sys svg.i { width: 15px; height: 15px; }
+.tray-note .corner .here { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+  box-shadow: 0 0 0 1.5px var(--color-verdigris); }
+.tray-note .corner .here img { width: 20px; height: 20px; }
+.tray-note .corner .time { text-align: right; color: var(--color-text); }
+.tray-note .corner .time small { display: block; color: var(--color-muted); }
+.tray-note .points { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: .95rem; }
+.tray-note .points li { display: flex; gap: 12px; align-items: flex-start; }
+.tray-note .points svg.i { margin-top: 4px; color: var(--color-verdigris); }
+.tray-note .points b { font-weight: 600; }
+.tray-note .once { margin: 14px 0 0; color: var(--color-muted); font-size: .82rem; }
+.tray-note .sheet-actions { margin-top: 16px; }
+.tray-note .quit:hover { color: var(--color-danger); border-color: var(--color-danger); background-color: var(--color-danger-soft); }
+
+/* Feedback to Thiran's maker (owner's design, design/previews/step36-feedback.html): a quiet "Something wrong?" at the
+   end of each finished answer's grey line, "Suggest an improvement" in the menu; hidden until the address is set. */
+body:not(.reports) .meta .flag, body:not(.reports) .mbar-pop [data-do="idea"] { display: none; }
+.meta .flag { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; margin-left: 2px; border: 1px solid transparent;
+  border-radius: 999px; background: none; color: var(--color-muted); font: inherit; vertical-align: middle; cursor: pointer;
+  transition: color .2s, border-color .2s; }
+.meta .flag svg.i { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.meta .flag:hover { color: var(--color-text); border-color: var(--color-border-strong); }
+.meta .flag:hover svg { color: var(--color-verdigris); }
+.meta .flag:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.feedback .fb-label { display: block; margin: 0 0 6px; font-size: .85rem; font-weight: 600; color: var(--color-muted); }
+.feedback .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.feedback .chip { padding: 4px 12px; border: 1px solid var(--color-border-strong); border-radius: 999px; background: none;
+  color: var(--color-text); font: inherit; font-size: .9rem; cursor: pointer; transition: border-color .2s, box-shadow .2s, color .2s; }
+.feedback .chip:hover { border-color: var(--color-verdigris); }
+.feedback .chip[aria-pressed="true"] { border-color: var(--color-verdigris); color: var(--color-verdigris); background: rgb(95 184 165 / .10); }
+.feedback .chip:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.feedback .fb-note { box-sizing: border-box; width: 100%; min-height: 76px; margin-bottom: 14px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text); font: inherit; resize: vertical; }
+.feedback .fb-note:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.feedback .fb-how { margin: 12px 0 0; color: var(--color-muted); font-size: .88rem; }
+.feedback .sheet-actions { margin-top: 16px; }
+.feedback .fb-alt { margin: 10px 0 0; color: var(--color-muted); font-size: .82rem; }
+.feedback .fb-alt button { padding: 0; border: 0; background: none; color: var(--color-muted); font: inherit; font-weight: 600; cursor: pointer; }
+.feedback .fb-alt button:hover { color: var(--color-text); }
+.feedback .fb-alt button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.feedback .fb-alt code { font-family: var(--font-mono); font-size: .78rem; color: var(--color-muted); }
+
+
+/* ---------- after the owner's manual review (2026-10-17) ---------- */
+.lock-card .lock-label { display: block; margin: 0 0 6px; font-weight: 600; color: var(--color-text); }
+/* Thiran's own question window (ask() in app.js), instead of the system's grey box: red for what stops or deletes */
+.ask { max-width: 440px; }
+.ask #askYes.go { border-color: var(--color-verdigris); color: var(--color-verdigris); }
+.ask #askYes.go:hover { background-color: rgb(95 184 165 / .10); }
+.ask #askYes.danger { border-color: var(--color-danger); color: var(--color-danger); }
+.ask #askYes.danger:hover { background-color: var(--color-danger-soft); }
+
+/* ---------- Reply to a line, and Plan first (owner's choice, 16 Dec 2026, reports/reply-and-plan-2026-12-16/preview.html).
+   Colour outlines and tints only: no glow. ---------- */
+.sel-bar { position: fixed; z-index: 20; display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px; background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong); border-radius: 8px; box-shadow: var(--shadow-md); animation: pop-in .14s var(--ease-enter); }
+.sel-bar[hidden] { display: none; }
+.sel-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: none;
+  color: var(--color-text); font: inherit; font-size: .9rem; cursor: pointer; }
+.sel-bar button:hover { background: var(--color-surface); }
+.sel-bar button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.sel-bar svg.i, .lr svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sel-bar .div { width: 1px; height: 16px; background: var(--color-border-strong); }
+/* A line picked with Reply: above the message box, a block with the line and a reply box of its own. */
+.lr { margin: 0 0 8px; padding: 6px 8px 8px 10px; border-left: 3px solid var(--color-verdigris); background: var(--color-verdigris-tint); border-radius: 4px 8px 8px 4px; }
+.lr .lq { display: flex; align-items: flex-start; gap: 8px; font-size: .88rem; color: var(--color-muted); }
+.lr .lq i { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text); }
+.lr .lq button { flex: none; border: 0; background: none; color: var(--color-muted); font: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.lr .lq button:hover { color: var(--color-text); }
+.lr .lq button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.lr .lin { display: block; width: 100%; margin-top: 6px; padding: 6px 10px; resize: none; overflow: hidden; background: var(--color-surface);
+  border: 1px solid var(--color-border-strong); border-radius: 10px; color: var(--color-text); font: inherit; font-size: .92rem; line-height: 1.4; outline: none; }
+.lr .lin::placeholder { color: var(--color-muted); }
+.lr .lin:focus { border-color: var(--color-primary); }
+/* A sent line with the learner's reply under it. */
+.pair { margin: 0 0 6px; }
+.pair .q-in { margin: 0 0 2px; }
+.pair .bubble { margin-left: 14px; }
+.q-in { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; width: 100%; margin: 0 0 6px; padding: 4px 10px;
+  border: 0; border-left: 3px solid var(--color-verdigris); background: none; color: var(--color-muted); font: inherit; font-size: .88rem; font-style: italic;
+  text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.q-in:hover { color: var(--color-text); }
+.q-in:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Planning answers: the plan card with its milestones. */
+.body.plan-card { border: 1px solid var(--color-verdigris); background: var(--color-verdigris-tint); border-radius: 12px; padding: 12px 14px; }
+.body.plan-card h3, .body.plan-card h4, .body.plan-card h5 { margin-top: 0; font-size: 1.08rem; }
+.body.plan-card p.plan-h { margin: 10px 0 2px; font-size: .95rem; color: var(--color-verdigris); }
+.body.plan-card p.plan-h strong { color: inherit; font-weight: 600; }
+.body.plan-card ul, .body.plan-card ol { font-size: .95rem; margin-bottom: 0; }
+.body.plan-card ol.steps { list-style: none; margin: 4px 0 0; padding: 0; }
+.body.plan-card .steps li { position: relative; margin: 0; padding: 0 0 10px 34px; }
+.body.plan-card .steps li::before { content: attr(data-n); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--color-verdigris);
+  color: var(--color-verdigris); display: grid; place-items: center; font-size: .8rem; }
+.body.plan-card .steps li::after { content: ""; position: absolute; left: 11px; top: 24px; bottom: 2px; width: 1px; background: var(--color-border-strong); }
+.body.plan-card .steps li:last-child::after { display: none; }
+.body.plan-card .steps .see { display: block; color: var(--color-muted); font-size: .86rem; }
+.plan-slot:empty { display: none; }
+.plan-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.plan-chip { min-height: 32px; padding: 4px 12px; border: 1px solid var(--color-border-strong); border-radius: 999px; background: none; color: var(--color-text);
+  font: inherit; font-size: .9rem; cursor: pointer; }
+.plan-chip:hover { border-color: var(--color-verdigris); color: var(--color-verdigris); }
+.plan-chip.primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
+.plan-chip.primary:hover { color: var(--color-on-primary); background: var(--color-verdigris); border-color: var(--color-verdigris); }
+.plan-chip:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }

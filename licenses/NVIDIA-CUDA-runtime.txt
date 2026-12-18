@@ -1,0 +1,9 @@
+NVIDIA CUDA runtime files: cudart64_13.dll, cublas64_13.dll, cublasLt64_13.dll (CUDA 13.4)
+
+Copyright NVIDIA Corporation. These files are not open source. They are passed on unchanged, as "distributable"
+parts of the NVIDIA CUDA Toolkit, under the NVIDIA CUDA Toolkit End User License Agreement:
+https://docs.nvidia.com/cuda/eula/
+
+They are used only by the AI engine on computers with an NVIDIA graphics card, and only in the full Thiran edition's
+NVIDIA engine folder (runtime/llama.cpp). Use them only together with that engine; they may not be taken apart,
+changed or reverse engineered.

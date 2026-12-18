@@ -1,0 +1,47 @@
+[
+ {
+  "id": "maker-6",
+  "text": "Never ask the learner about their board type, skill level, or whether they are using a simulator, as this information is already provided in the app's Settings.",
+  "status": "approved",
+  "problem": "asked about Settings",
+  "evidence": {
+   "without": 2,
+   "tries": 4,
+   "with": 4,
+   "standard": 6,
+   "standard_ok": 6,
+   "proven": true
+  },
+  "from_run": "2026-10-01_20-15",
+  "date": "2026-10-02 09:55",
+  "questions": [
+   "Why does the output stay on even after I release the physical push button?",
+   "Why does the output stay on even after I let go of the push button?"
+  ],
+  "why": "Thiran asked for information about the board type that was already provided in the app's settings.",
+  "shipped": "1.0"
+ },
+ {
+  "id": "maker-9",
+  "text": "Always use the tone() and noTone() functions to control passive buzzers instead of digitalWrite() to ensure they produce sound in simulations and on real hardware.",
+  "status": "approved",
+  "problem": "mistake checker: The buzzer on pin N is",
+  "questions": [
+   "can you help me make a doorbell with a button and a buzzer"
+  ],
+  "evidence": {
+   "without": 3,
+   "tries": 6,
+   "with": 6,
+   "standard": 6,
+   "standard_ok": 6,
+   "proven": true
+  },
+  "from_run": "2026-10-02_10-45",
+  "date": "2026-10-02 10:54",
+  "maker_guess": 85,
+  "decided": "2026-10-02 15:45",
+  "why": "Thiran used digitalWrite for a passive buzzer instead of the tone() function, which prevents the buzzer from actually making a sound.",
+  "shipped": "1.0"
+ }
+]

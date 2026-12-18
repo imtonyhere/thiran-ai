@@ -1,0 +1,11 @@
+Vitruvian Man by Leonardo da Vinci, about 1490, Gallerie dell'Accademia, Venice. Public domain.
+
+vitruvian-man-traced.svg: "Da Vinci Vitruvian Man traced.svg" by Transoxsiana, from Wikimedia Commons:
+https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruvian_Man_traced.svg
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+Downloaded unchanged on 2026-10-03.
+
+vitruvian.svg: the same drawing, changed for Thiran AI (white background removed, the figure, circle and square named
+separately, colour taken from the page, and the genitals removed for young learners: eight small strokes deleted; the
+app also clips a small area of the groin). Shared under the same licence, CC BY-SA 4.0.

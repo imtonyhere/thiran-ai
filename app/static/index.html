@@ -1,0 +1,688 @@
+<!doctype html>
+<!-- Copyright 2026 imtonyhere. Licence: Apache 2.0 with conditions (never sold; changed versions renamed), see LICENSE.md. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <title>Thiran AI</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/lab.css">
+</head>
+<body>
+
+<!-- The top bar (owner's choice, after the Claude app's bar; design/previews/step19-top-bar.html): Thiran's controls and,
+     in the Thiran AI window, the window's own buttons. While Thiran loads or is locked only the window part shows.
+     The empty middle moves the window; a double-click there makes it bigger or smaller. -->
+<header id="mbar" class="mbar">
+  <div class="mbar-part needs-app">
+    <div class="mbar-menu">
+      <button id="menuBtn" class="tb" type="button" aria-label="Menu" title="Menu: Your log, text size, Restart the AI, Quit…" aria-haspopup="menu" aria-expanded="false" aria-controls="mainMenu">
+        <svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <div id="mainMenu" class="mbar-pop" role="menu" hidden>
+        <div class="mbar-tsize" role="group" aria-label="Text size"><span>Text size<small>Bigger letters for young eyes</small></span>
+          <button type="button" data-do="smaller" aria-label="Smaller text">A−</button><button type="button" data-do="bigger" aria-label="Bigger text">A+</button></div>
+        <hr>
+        <button type="button" role="menuitem" data-do="log"><svg class="i" aria-hidden="true"><use href="#i-term"/></svg>Your log<small>your learning, and what Thiran did for you</small></button>
+        <button type="button" role="menuitem" data-do="saveChat"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Save this chat as a file</button>
+        <button type="button" role="menuitem" data-do="folder" class="desk-only" hidden><svg class="i" aria-hidden="true"><use href="#i-computer"/></svg>Open the Thiran AI folder<small>where your chats and reports are kept</small></button>
+        <button type="button" role="menuitem" data-do="restart"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg>Restart the AI<small>if Thiran seems stuck</small></button>
+        <hr>
+        <button type="button" role="menuitem" data-do="keys"><svg class="i" aria-hidden="true"><use href="#i-keys"/></svg>Keyboard shortcuts</button>
+        <button type="button" role="menuitem" data-do="about"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg>About Thiran AI<small>the AI model, and thanks</small></button>
+        <button type="button" role="menuitem" data-do="idea"><svg class="i" aria-hidden="true"><use href="#i-idea"/></svg>Suggest an improvement<small>an idea for Thiran's maker</small></button>
+        <hr class="desk-only" hidden>
+        <button type="button" role="menuitem" data-do="quit" class="desk-only" hidden><svg class="i" aria-hidden="true"><use href="#i-quit"/></svg>Quit Thiran AI</button>
+      </div>
+    </div>
+    <button id="backBtn" class="tb" type="button" aria-label="Back" title="Back (Alt+Left)" disabled><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button id="fwdBtn" class="tb" type="button" aria-label="Forward" title="Forward (Alt+Right)" disabled><svg class="i" aria-hidden="true"><use href="#i-fwd"/></svg></button>
+    <button id="panelBtn" class="tb" type="button" aria-label="Show or hide the side menu" title="Show or hide the side menu" aria-controls="sidebar" aria-expanded="false">
+      <svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></button>
+    <span class="mbar-sep" aria-hidden="true"></span>
+    <!-- Thiran's status: the face (face.js, reports/bot-face-final-2026-10-26). Click: about the AI. -->
+    <button id="modelBtn" class="mchip" type="button" aria-label="Thiran: connecting. About the AI">
+      <span id="orb" class="orb" data-state="loading" aria-hidden="true"><span id="orbFace" class="orb-face"></span><span class="orb-dot"></span></span>
+      <span id="modelName">Thiran</span></button>
+    <div id="areaSwitch" class="area-switch">
+      <button id="areaBtn" class="board-chip" type="button" aria-haspopup="true" aria-expanded="false" title="What you are learning, and your board">
+        <svg class="i" aria-hidden="true"><use href="#i-chip"/></svg><strong id="areaName">Arduino</strong><small id="boardName"></small><svg class="i chev" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <div id="areaMenu" class="area-menu" inert></div>
+    </div>
+  </div>
+  <div class="mbar-drag" title="Drag to move the window. Double-click to make it bigger or smaller."></div>
+  <div id="winBtns" class="winbtns" hidden>
+    <button id="winMin" class="wb" type="button" aria-label="Minimise" title="Minimise"><svg aria-hidden="true"><use href="#w-min"/></svg></button>
+    <button id="winMax" class="wb" type="button" aria-label="Maximise" title="Maximise"><svg aria-hidden="true"><use href="#w-max"/></svg></button>
+    <button id="winClose" class="wb close" type="button" aria-label="Close" title="Close"><svg aria-hidden="true"><use href="#w-close"/></svg></button>
+  </div>
+</header>
+<!-- The window's edges, for resizing it (Thiran AI window only) -->
+<div id="grips" hidden><div class="grip" data-edge="l"></div><div class="grip" data-edge="r"></div><div class="grip" data-edge="t"></div><div class="grip" data-edge="b"></div><div class="grip" data-edge="tl"></div><div class="grip" data-edge="tr"></div><div class="grip" data-edge="bl"></div><div class="grip" data-edge="br"></div></div>
+
+<!-- Access code screen -->
+<section id="lock" class="lock" hidden>
+  <form id="lockForm" class="lock-card">
+    <img src="/logo.svg" alt="" class="lock-logo">
+    <h1>Thiran AI</h1>
+    <p>On the laptop that runs Thiran AI, click its icon by the clock: the access code is in its menu.</p>
+    <label class="lock-label" for="lockInput">Access code</label>
+    <input id="lockInput" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000">
+    <p id="lockMsg" class="lock-msg" role="alert"></p>
+    <button type="submit" class="btn-primary">Unlock</button>
+  </form>
+</section>
+
+<!-- Leonardo's figure without genitals (owner's choice, for young learners): the separate strokes were removed from
+     vitruvian.svg; this clip hides the bit that is part of the long outline strokes. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="vm-modest"><path clip-rule="evenodd" d="M0 0H28240V28240H0Z M13210 15350a780 920 0 1 0 1560 0a780 920 0 1 0 -1560 0Z"/></clipPath>
+</defs></svg>
+
+<!-- Start-up loading screen (owner's design): while Thiran's brain loads. Leonardo's circle fills as the loading ring,
+     with the real percentage riding on its tip, while the frames change inside: the owner's pictures (static/loading)
+     and Leonardo's own man. Around it (design/previews/step6-loading-details.html): ticks, Leonardo's scale, his
+     construction lines and our circuit; app.js draws them. -->
+<div id="loadingScreen" class="loading-screen" role="status" hidden>
+  <div class="loading-inner">
+    <div class="loading-stage">
+      <svg viewBox="-3600 -4600 35428 37900" aria-hidden="true">
+        <g id="ldConstruct" class="ld-construct"></g>
+        <use class="loading-track" href="/vitruvian/frame.svg#vm-circle"/>
+        <use class="loading-square" href="/vitruvian/frame.svg#vm-square"/>
+        <image class="loading-frame f1 loading-ink" href="/loading/frog.jpg" x="572" y="1203" width="27028" height="27028"/>
+        <image class="loading-frame f2 loading-ink" href="/loading/ape.jpg" x="1537" y="1966" width="25098" height="25098"/>
+        <image class="loading-frame f3 loading-ink" href="/loading/early-human.jpg" x="2566" y="3005" width="23041" height="23041"/>
+        <use class="loading-frame f4 loading-human" href="/vitruvian/vitruvian.svg#vm-figure" clip-path="url(#vm-modest)"/>
+        <image class="loading-frame f5 loading-ink" href="/loading/half-machine.jpg" x="1386" y="1929" width="25400" height="25400"/>
+        <g id="ldTicks" class="ld-ticks"></g>
+        <g id="ldScale" class="ld-scale"></g>
+        <g id="ldCircuit">
+          <circle class="ld-wire" cx="14114" cy="13174" r="17400"/>
+          <circle id="ldWireLive" class="ld-wire-live" cx="14114" cy="13174" r="17400" pathLength="100"/>
+        </g>
+        <circle id="ldRing" class="loading-ring" cx="14114" cy="13174" r="12376" pathLength="100"/>
+        <text id="ldPct" class="loading-pct">0%</text>
+      </svg>
+    </div>
+    <p class="loading-title">Thiran AI</p>
+    <p class="loading-motto">Learning never exhausts the mind.</p>
+    <p class="loading-small">Leonardo da Vinci</p>
+    <span class="sr-only">Starting, please wait.</span>
+  </div>
+</div>
+
+<!-- Main app -->
+<!-- Line icons for the sidebar and search (one stroke weight, never emoji). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-beat" viewBox="0 0 24 24"><path d="M2 12h4l2.5-6 5 12 2.5-6h6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <!-- Chat cards and the Practice Lab (instead of emoji; design/previews/step9-lab-icons.html) -->
+  <symbol id="i-computer" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="i-breadboard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 12h18M7 8.5h.01M10 8.5h.01M13 8.5h.01M16 8.5h.01M7 15.5h.01M10 15.5h.01M13 15.5h.01M16 15.5h.01"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <!-- Settings, "Explain things for": Kid, Beginner, Maker -->
+  <symbol id="i-kid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10M12 20v-8M12 12C12 8 9 6 5 6c0 4 3 6 7 6zM12 10c0-3.5 2.5-5.5 6.5-5.5 0 3.5-2.5 5.5-6.5 5.5z"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M9.5 2.5v3.5M14.5 2.5v3.5M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></symbol>
+  <!-- Night report rows: answers right, mistakes, answer time; trend arrows -->
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6.5 10.5L12 5l5.5 5.5M12 5v14"/></symbol>
+  <symbol id="i-down-arrow" viewBox="0 0 24 24"><path d="M17.5 13.5L12 19l-5.5-5.5M12 19V5"/></symbol>
+  <symbol id="i-level" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <!-- Dropdowns: the chosen item's tick, and the night shift's "when it is done" -->
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <!-- Top bar: menu, back and forward, live log, more, quit; and the window's buttons -->
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="12" cy="18.5" r=".9"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></symbol>
+  <symbol id="i-quit" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-idea" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM12 8v5M9.5 10.5h5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M5 10v4M8 10v4M11 10v4"/></symbol>
+  <symbol id="w-min" viewBox="0 0 11 11"><path d="M0.5 5.5h10"/></symbol>
+  <symbol id="w-max" viewBox="0 0 11 11"><rect x="0.5" y="0.5" width="10" height="10"/></symbol>
+  <symbol id="w-restore" viewBox="0 0 11 11"><rect x="0.5" y="2.5" width="8" height="8"/><path d="M2.5 2.5V0.5h8v8h-2"/></symbol>
+  <symbol id="w-close" viewBox="0 0 11 11"><path d="M0.5 0.5l10 10M10.5 0.5l-10 10"/></symbol>
+  <!-- Action buttons: the arrow that slides in on hover -->
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<div id="app" class="shell" hidden>
+  <!-- Sidebar (owner's choice, from the dashboard sidebar design, rebuilt in Thiran's own code):
+       search, new chat, Improve Thiran, recent chats, Settings and Lock. -->
+  <aside id="sidebar" class="side" aria-label="Thiran AI menu">
+    <nav class="side-nav">
+      <div class="side-group">
+        <button id="searchBtn" class="side-item" type="button"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="side-label">Search chats</span><kbd>Ctrl K</kbd></button>
+        <button id="newBtn" class="side-item" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span class="side-label">New chat</span></button>
+        <button id="improveBtn" class="side-item improve" type="button" title="Improve Thiran: the night shift, and rules Thiran wrote for itself"><svg class="i" aria-hidden="true"><use href="#i-beat"/></svg><span class="side-label">Improve Thiran</span><span id="improveBadge" class="improve-badge" hidden></span></button>
+      </div>
+      <div class="side-group">
+        <div class="side-heading">Recent chats</div>
+        <div id="recentChats"></div>
+      </div>
+    </nav>
+    <div class="side-bottom">
+      <button id="settingsBtn" class="side-item" type="button"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span class="side-label">Settings</span><kbd>Ctrl ,</kbd></button>
+      <button id="lockBtn" class="side-item" type="button"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span class="side-label">Lock this device</span></button>
+    </div>
+  </aside>
+  <div id="sideScrim" class="side-scrim" hidden></div>
+
+  <div class="app">
+
+  <!-- Status banner: only when there is something to say. Amber: Thiran is busy (starting, night shift).
+       Verdigris: your turn (new rules wait). -->
+  <div id="statusBanner" class="banner" role="status" hidden>
+    <span id="bannerIcon" class="banner-icon" aria-hidden="true"></span>
+    <div class="banner-text">
+      <div class="banner-title"><span class="ping" aria-hidden="true"></span><span id="bannerTitle"></span></div>
+      <p id="bannerNote"></p>
+      <p id="bannerDetail" class="banner-detail" hidden></p>
+    </div>
+    <button id="bannerAction" type="button" class="banner-action" hidden>Open</button>
+  </div>
+
+  <main id="scroll" class="scroll">
+    <section id="welcome" class="welcome">
+      <!-- The one decoration (design/maker-ai/DESIGN.md): Leonardo's Vitruvian Man, the real drawing
+           (static/vitruvian, CC BY-SA 4.0, see CREDIT.txt). -->
+      <!-- The owner's half-human, half-robot drawing (static/loading, also the loading screen's last frame) inside
+           Leonardo's circle and square, coloured like on the loading screen (design/previews/step23-welcome-figure.html) -->
+      <svg class="welcome-deco" viewBox="0 0 28240 28240" role="img" aria-label="A figure in Leonardo's Vitruvian pose, half human and half robot">
+        <use href="/vitruvian/vitruvian.svg#vm-circle"/><use href="/vitruvian/vitruvian.svg#vm-square"/>
+        <image class="loading-ink" href="/loading/half-machine.jpg" x="1386" y="1929" width="25400" height="25400"/>
+      </svg>
+      <h2>What do you want to build?</h2>
+      <p>Every machine started as someone's question. What's yours?</p>
+      <div id="learning" class="learning" hidden></div>
+    </section>
+    <div id="chat" class="chat"></div>
+
+    <!-- Settings and Improve Thiran are pages beside the sidebar, not pop-ups (owner's choice,
+         design/previews/step7-settings-improve.html). A chat or New chat brings the chat back; so does Esc. -->
+    <section id="pageSettings" class="page" aria-labelledby="settingsTitle" hidden>
+      <div class="page-head">
+        <div>
+          <h2 id="settingsTitle">Settings</h2>
+          <p>Changes are saved straight away. <span class="saved-note">(The learning area is chosen at the top of the menu.)</span></p>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <h3>How Thiran teaches me</h3>
+        <div class="set-card">
+          <div class="set-row" role="radiogroup" aria-labelledby="levelName" aria-describedby="levelNote">
+            <!-- What the chosen mode means; all three share one place, so the row never changes height (owner, step14b) -->
+            <span><span id="levelName" class="set-name">Explain things for</span><span id="levelNote" class="set-note">
+              <span class="ln" data-level="kid">Short sentences, fun comparisons, one idea at a time. Asks you to work with an adult for tools and heat.</span>
+              <span class="ln" data-level="beginner">Explains every new word and every line of code, then the key ideas.</span>
+              <span class="ln" data-level="maker">Short and technical: skips the basics unless you ask.</span></span></span>
+            <!-- Each mode in its own colour; the chosen one is filled (design/previews/step13-level-picker.html) -->
+            <div class="levels">
+              <label class="kid"><input type="radio" name="level" value="kid"><span class="card"><span class="glow"></span>
+                <span class="face front"><svg aria-hidden="true"><use href="#i-kid"/></svg>Kid</span>
+                <span class="face back" aria-hidden="true"><svg><use href="#i-kid"/></svg>Kid</span></span></label>
+              <label class="beginner"><input type="radio" name="level" value="beginner"><span class="card"><span class="glow"></span>
+                <span class="face front"><svg aria-hidden="true"><use href="#i-sprout"/></svg>Beginner</span>
+                <span class="face back" aria-hidden="true"><svg><use href="#i-sprout"/></svg>Beginner</span></span></label>
+              <label class="maker"><input type="radio" name="level" value="maker"><span class="card"><span class="glow"></span>
+                <span class="face front"><svg aria-hidden="true"><use href="#i-chip"/></svg>Maker</span>
+                <span class="face back" aria-hidden="true"><svg><use href="#i-chip"/></svg>Maker</span></span></label>
+            </div>
+          </div>
+          <div class="set-row">
+            <span><span id="guideName" class="set-name">Learn by doing</span><span id="guideNote" class="set-note">Thiran guides you and lets you fill in the code. The full answer comes only when you ask.</span></span>
+            <label class="hw"><input id="guideMode" type="checkbox" aria-labelledby="guideName" aria-describedby="guideNote"><span class="slot"><span class="knob"></span></span></label>
+          </div>
+          <div class="set-row">
+            <span><span id="checkName" class="set-name">Check my code automatically</span><span id="checkNote" class="set-note">Arduino code in the chat is checked with the compiler, so mistakes show up before you upload.</span></span>
+            <label class="hw"><input id="autoCheck" type="checkbox" aria-labelledby="checkName" aria-describedby="checkNote"><span class="slot"><span class="knob"></span></span></label>
+          </div>
+          <label class="set-row stack">
+            <span><span class="set-name">About me</span><span class="set-note">Optional. Helps Thiran pick examples you like.</span></span>
+            <textarea id="aboutInput" rows="3" maxlength="600" placeholder="e.g. I'm a mechanical engineer learning automation. I like nature and art."></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <h3>My setup</h3>
+        <div class="set-card">
+          <label class="set-row">
+            <span><span class="set-name">What I build on</span><span class="set-note">Thiran shapes its steps to fit.</span></span>
+            <select id="setupSelect">
+              <option value="simulator">A simulator website (Tinkercad, Wokwi)</option>
+              <option value="real">A real Arduino and parts</option>
+              <option value="none">Nothing yet</option>
+            </select>
+          </label>
+          <label class="set-row">
+            <span><span class="set-name">My board</span><span class="set-note">Pin numbers and code follow this board.</span></span>
+            <select id="boardSelect"></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <h3>Privacy</h3>
+        <div class="set-card">
+          <div class="set-row">
+            <span><span id="saveName" class="set-name">Save chats on this laptop</span><span id="saveNote" class="set-note">Text only, in data/chats. Needed for Recent chats. Nothing leaves the laptop.</span></span>
+            <label class="hw"><input id="saveOnLaptop" type="checkbox" aria-labelledby="saveName" aria-describedby="saveNote"><span class="slot"><span class="knob"></span></span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thiran's lessons: rules learned from self-tests, approved or denied here; the night shift runs them. -->
+    <!-- Your log (owner, 2026-10-12, design/previews/step33-learning-skyline.html): a year of learning that folds up into
+         a skyline, and a few numbers that motivate. No timestamps. -->
+    <section id="pageLog" class="page" aria-labelledby="logTitle" hidden>
+      <div class="page-head">
+        <span class="page-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-term"/></svg></span>
+        <div>
+          <h2 id="logTitle">Your log</h2>
+          <p>Your learning, and what Thiran did for you.</p>
+        </div>
+      </div>
+      <div class="lesson">
+        <div class="sky-head">
+          <h3><strong id="logTotal">0</strong> <span id="logTotalWord">questions</span> in the last year</h3>
+          <div class="sky-switch" role="group" aria-label="Chart view">
+            <span class="knob" aria-hidden="true"></span>
+            <button type="button" data-view="flat" aria-pressed="false">Flat</button>
+            <button type="button" data-view="sky" aria-pressed="true">Skyline</button>
+          </div>
+        </div>
+        <div id="skyStage" class="sky-stage">
+          <canvas id="sky" tabindex="0" role="img" aria-label="Your questions per day over the last year. Use the arrow keys to read single days."></canvas>
+          <div id="skyTip" class="sky-tip" role="tooltip"></div>
+        </div>
+        <div class="sky-foot">
+          <span>Hover a day · arrow keys to explore</span>
+          <span class="sky-scale" aria-hidden="true">Less <i style="--shade:var(--color-empty-day)"></i><i style="--shade:var(--color-calendar-1)"></i><i style="--shade:var(--color-calendar-2)"></i><i style="--shade:var(--color-calendar-3)"></i><i style="--shade:var(--color-calendar-4)"></i> More</span>
+        </div>
+      </div>
+      <p id="logCheer" class="cheer"></p>
+      <p class="tiles-label">You</p>
+      <div id="logYou" class="tiles"></div>
+      <p class="tiles-label">How you're doing</p>
+      <div id="logDoing" class="tiles"></div>
+      <p class="tiles-label">Thiran, for you</p>
+      <div id="logThiran" class="tiles"></div>
+      <p class="log-practice"><button id="logPractice" type="button" class="btn-ghost">Practice live log</button></p>
+    </section>
+    <section id="pageImprove" class="page op" aria-labelledby="improveTitle" hidden>
+      <!-- One compact page (owner, 2026-10-16, owner mode/design/step39-owner-page.html): numbers first, what needs a
+           decision, the buttons, the live log in view, details folded. No charts; help only on request. -->
+      <div class="op-head">
+        <h2 id="improveTitle">Improve Thiran</h2>
+        <span id="opWhere" class="op-where"></span>
+        <button id="opHow" type="button" class="op-link" aria-expanded="false" aria-controls="opHowText">How it works</button>
+      </div>
+      <div id="opHowText" class="op-how" hidden>
+        <ol>
+          <li><b>Practise.</b> Thiran answers practice questions and checks every answer with the same checks as in a chat.</li>
+          <li><b>Spot a mistake.</b> The same kind of mistake again and again becomes one group.</li>
+          <li><b>Test a rule.</b> Thiran writes one rule for the group and asks the failed questions again, with and without it.</li>
+          <li><b>Decide.</b> A rule needs 90% certainty and all standard questions still right; then it waits for a yes here.</li>
+        </ol>
+      </div>
+      <div id="opStats" class="op-stats" role="status" aria-label="Thiran on this computer" aria-live="off"></div>
+
+      <h3 class="op-sec">Needs you</h3>
+      <div id="opNeeds" class="op-needs"></div>
+
+      <h3 class="op-sec">Run</h3>
+      <div id="runNow" class="op-run">
+        <select id="practiceHours" aria-label="How long to practise">
+          <option value="0.5">30 min</option><option value="1" selected>1 h</option>
+          <option value="2">2 h</option><option value="4">4 h</option>
+        </select>
+        <button id="practiceNow" type="button" class="btn-ghost">Practise now</button>
+        <button id="rulesNow" type="button" class="btn-ghost">Test new rules now</button>
+        <button id="nightBtn" type="button" class="btn-ghost" aria-expanded="false" aria-controls="nightShift">Night shift…</button>
+        <button id="opStop" type="button" class="btn-ghost stop" disabled>Stop</button>
+      </div>
+      <div id="nightShift" class="op-night" hidden></div>
+
+      <!-- The live log stays in view (owner, 2026-10-16: "I like to see those logs and what it thinks"): Practise now, Test
+           new rules now, the night shift and practice while the laptop rests, line by line, in Thiran's own words. -->
+      <h3 class="op-sec">Live log</h3>
+      <div id="liveLog" class="live op-log">
+        <div class="live-head">
+          <span id="liveDot" class="live-dot" aria-hidden="true"></span>
+          <div class="live-title" aria-live="polite"><strong id="liveTitle">Nothing has run yet</strong><span id="liveSub"></span></div>
+          <button id="liveRaw" type="button" aria-pressed="false">Show as printed</button>
+        </div>
+        <div id="liveBody" class="live-body" role="log" tabindex="0" aria-label="Live log"></div>
+      </div>
+
+      <h3 class="op-sec">Details</h3>
+      <div id="opFolds" class="op-folds">
+        <button id="tabRules" class="tab op-fold" type="button" data-tab="rules" aria-expanded="false" aria-controls="panelRules">
+          <b>Rules</b><span id="sumRules" class="op-sum"></span><svg class="i op-chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div id="panelRules" class="tab-panel op-panel" data-panel="rules" hidden>
+          <div id="lessonsList" class="op-rules"></div>
+          <p id="lessonsGuesses" class="lessons-guesses"></p>
+        </div>
+        <button id="tabNight" class="tab op-fold" type="button" data-tab="night" aria-expanded="false" aria-controls="panelNight">
+          <b>Last practice</b><span id="sumNight" class="op-sum"></span><svg class="i op-chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div id="panelNight" class="tab-panel op-panel" data-panel="night" hidden>
+          <div id="nightReport" class="op-report"></div>
+        </div>
+        <button id="tabData" class="tab op-fold" type="button" data-tab="data" aria-expanded="false" aria-controls="panelData">
+          <b>Learning data</b><span id="sumData" class="op-sum"></span><svg class="i op-chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div id="panelData" class="tab-panel op-panel" data-panel="data" hidden>
+          <table id="opData" class="op-table"></table>
+        </div>
+        <button id="tabShare" class="tab op-fold" type="button" data-tab="share" aria-expanded="false" aria-controls="panelShare">
+          <b>Send a report</b><span id="sumShare" class="op-sum"></span><svg class="i op-chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div id="panelShare" class="tab-panel op-panel" data-panel="share" hidden>
+          <!-- Send report (design/previews/step11-send-report.html): the exact text, word for word; the person sends it
+               themselves on GitHub; Thiran AI never sends anything. -->
+          <div class="send">
+            <p>Help improve Thiran for everyone. The text below is exactly what would go on GitHub (public): night shift
+              reports you tick, Thiran's rules and their test numbers, the model file's name. Never your chats, Settings,
+              "About me", the access code, names or folders. You paste it and press Submit yourself.</p>
+            <p class="lesson-label">Night shift reports on this computer</p>
+            <div id="sendReports" class="kept"></div>
+            <p class="lesson-label">The exact text <span id="sendCount" class="send-count"></span></p>
+            <pre id="sendText" class="send-text" tabindex="0" aria-label="The report text"></pre>
+            <div class="send-actions">
+              <button id="sendGithub" type="button" class="btn-ghost approve">Copy and open GitHub</button>
+              <button id="sendSave" type="button" class="btn-ghost">Save as a file</button>
+            </div>
+            <p id="sendNote" class="lesson-small"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="selBar" class="sel-bar" role="toolbar" aria-label="Selected text" hidden>
+    <button type="button" data-sel="reply" aria-label="Reply to the selected text"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>Reply</button>
+    <span class="div"></span>
+    <button type="button" data-sel="copy" aria-label="Copy the selected text"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+  </div>
+  <footer class="composer">
+    <div id="preview" class="preview" hidden>
+      <img id="previewImg" alt="Photo to send">
+      <button id="previewRemove" type="button" aria-label="Remove photo">×</button>
+    </div>
+    <div id="quoteStrips"></div>
+    <div class="input-row">
+      <button id="photoBtn" class="icon-btn" type="button" aria-label="Add a photo">
+        <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <input id="photoInput" type="file" accept="image/*" aria-label="Choose a photo" hidden>
+      <textarea id="input" rows="1" placeholder="Ask or describe a project…" aria-label="Your message to Thiran"></textarea>
+      <button id="sendBtn" class="send-btn" type="button" aria-label="Send">
+        <svg class="i-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+        <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+      </button>
+    </div>
+    <div class="options">
+      <label class="m3 plan"><input id="planToggle" type="checkbox"><span class="hit"><span class="track"><span class="slide"><span class="ring"></span><span class="handle"><svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 7.5 11.5c.7.8 1.2 1.5 1.4 2.5z"/></svg><svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 7.5 11.5c.7.8 1.2 1.5 1.4 2.5z"/></svg></span></span></span></span><span class="word">Plan first</span></label>
+      <label class="m3 lamp"><input id="thinkToggle" type="checkbox"><span class="hit"><span class="track"><span class="slide"><span class="ring"></span><span class="handle"><svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span></span></span></span><span class="word"><span class="swap"><span class="off">Think harder</span><span class="on" aria-hidden="true">Thinking harder</span></span></span></label>
+    </div>
+  </footer>
+  <!-- Current code and current board (owner, design/previews/step34-current-code-circuit.html): two buttons on the
+       right of the chat that open the side panel. They show only when the chat has code or a circuit. -->
+  <div id="workRail" class="work-rail" role="group" aria-label="Current work" hidden>
+    <button id="railCode" type="button" aria-pressed="false" aria-label="Current code"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg><span class="lbl">Current code</span></button>
+    <button id="railBoard" class="board" type="button" aria-pressed="false" aria-label="Current board"><svg class="i" aria-hidden="true"><use href="#i-breadboard"/></svg><span class="lbl">Current board</span></button>
+  </div>
+  </div>
+
+  <!-- The side panel, like the sidebar on the other side: the chat column makes room and re-centres. Its left edge
+       resizes it (drag, or the arrow keys; double-click: the default width). -->
+  <aside id="workPanel" class="work-panel" aria-label="Current work" aria-hidden="true" inert>
+    <div id="workGrip" class="work-grip" role="separator" aria-orientation="vertical" tabindex="-1"
+      aria-label="Panel width: drag, or use the arrow keys" title="Drag to resize · double-click: default width"></div>
+    <div class="work-in">
+      <div class="work-head">
+        <strong id="workTitle">Current code</strong>
+        <button id="workGo" class="tb" type="button" aria-label="Show in the chat" title="Show in the chat"><svg class="i" aria-hidden="true"><use href="#i-down-arrow"/></svg></button>
+        <button id="workClose" class="tb" type="button" aria-label="Close" title="Close (Esc)"><svg class="i" aria-hidden="true"><use href="#w-close"/></svg></button>
+      </div>
+      <p id="workFrom" class="work-from"></p>
+      <div id="workBody" class="work-body"></div>
+    </div>
+  </aside>
+
+  <!-- Search (Ctrl+K): chat titles and actions -->
+  <div id="searchBox" class="search" hidden>
+    <div class="search-panel" role="dialog" aria-label="Search chats and actions">
+      <div class="search-row">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="searchInput" type="text" placeholder="Search your chats, or type an action…" aria-label="Search your chats or actions" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Model picker -->
+<dialog id="keysSheet" class="sheet">
+  <h3 tabindex="-1" autofocus>Keyboard shortcuts</h3>
+  <dl class="keys-list">
+    <dt><kbd>Enter</kbd></dt><dd>Send your message</dd>
+    <dt><kbd>Shift</kbd> <kbd>Enter</kbd></dt><dd>A new line in your message</dd>
+    <dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Search chats and actions</dd>
+    <dt><kbd>Ctrl</kbd> <kbd>,</kbd></dt><dd>Settings</dd>
+    <dt><kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Back and forward between chats and pages</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close a menu, the search or a page</dd>
+  </dl>
+  <button type="button" class="btn-ghost" data-close>Close</button>
+</dialog>
+
+<dialog id="aboutSheet" class="sheet">
+  <!-- About Thiran AI (owner's choice, design/previews/step22-about.html): the version, the AI, why Thiran AI was
+       started, and only the credits the licences require. -->
+  <h3 tabindex="-1" autofocus>About Thiran AI</h3>
+  <p id="aboutVersion" class="about-version"></p>
+  <p class="about-name">Thiran (<span lang="ta">திறன்</span>) is Tamil for skill, and in physics, power.</p>
+  <p class="sheet-note">An offline tutor for makers. Everything stays on this laptop: no account, nothing sent anywhere.</p>
+  <div class="about-notice">
+    <p><b>Safety.</b> Thiran teaches with real circuits. Use it at your own risk. Never work on mains voltage (the wall socket). Disconnect the power before you change any wiring. Thiran AI is not responsible for damage or injury from a build.</p>
+    <p><b>Privacy.</b> Nothing you type leaves this computer. A feedback report opens in your own email app with the text filled in, and nothing is sent until you press Send there. The report can contain what you wrote, so check it first.</p>
+  </div>
+  <p class="lesson-label">The AI</p>
+  <dl class="about-ai">
+    <dt>Name</dt><dd id="aboutName"></dd>
+    <dt>Brain</dt><dd id="aboutBrain"></dd>
+    <dt>Runs on</dt><dd>this laptop's graphics card, offline</dd>
+    <dt>Now</dt><dd id="aboutNow"></dd>
+  </dl>
+  <p class="lesson-label">Why I started Thiran AI</p>
+  <p class="about-why">I wanted to learn electronics and coding, and I wanted a teacher that is always patient, works without the
+    internet and keeps what I type to myself. A mentor once told me: to learn an instrument, start with your favourite song,
+    even if it is hard. So Thiran starts with the project you dream of, and teaches what you need on the way. It is free and
+    open, for anyone who wants to build things, kids too.</p>
+  <p class="lesson-label">Credits</p>
+  <p class="credit-plain">Licence codes are short names. Each one says how a work may be reused.</p>
+  <div class="credits">
+    <section class="credit-part"><h4 class="credit-role">Made by</h4><p class="credit-name">imtonyhere</p><p class="credit-sub">Thiran AI: its teaching, its checks and its design</p>
+      <figure class="kural">
+        <p class="kural-tamil" lang="ta"><span>தொட்டனைத்து ஊறும் மணற்கேணி மாந்தர்க்குக்</span><span>கற்றனைத்து ஊறும் அறிவு</span></p>
+        <p class="kural-ref"><span>Thirukural 396 · Learning</span>
+          <button type="button" class="kural-btn" id="kuralBtn" aria-expanded="false" aria-controls="kuralEn"><img class="kural-icon" src="/kural-compass.png" alt="" width="10" height="14"><span class="kural-label">Show English</span></button></p>
+        <p class="kural-en" id="kuralEn" hidden><span id="kuralScr" aria-hidden="true"></span><span class="sr-only">As the sand well gives water in the measure that you dig, so knowledge grows in the measure that you learn.</span></p>
+      </figure>
+    </section>
+    <section class="credit-part"><h4 class="credit-role">The brain</h4>
+      <p class="credit-name">Gemma 4</p><p class="credit-sub">Google DeepMind</p><p class="credit-lic">Apache 2.0</p>
+      <p class="credit-name">Gemma 4 assistant, made smaller for Thiran AI</p><p class="credit-sub">Google DeepMind; GGUF file by Unsloth</p><p class="credit-lic">Apache 2.0</p></section>
+    <section class="credit-part"><h4 class="credit-role">The engine</h4>
+      <p class="credit-name">llama.cpp</p><p class="credit-sub">ggml-org and contributors</p><p class="credit-lic">MIT</p>
+      <p class="credit-name">NVIDIA CUDA runtime</p><p class="credit-sub">NVIDIA</p><p class="credit-lic">NVIDIA CUDA licence</p>
+      <p class="credit-name">LLVM OpenMP runtime</p><p class="credit-sub">LLVM Project</p><p class="credit-lic">Apache 2.0 with LLVM exception</p></section>
+    <section class="credit-part"><h4 class="credit-role">The Arduino tools</h4>
+      <p class="credit-name">arduino-cli</p><p class="credit-sub">Arduino</p><p class="credit-lic">GPL-3.0</p>
+      <p class="credit-name">Arduino AVR Boards</p><p class="credit-sub">Arduino</p><p class="credit-lic">LGPL-2.1</p>
+      <p class="credit-name">avr-gcc, GNU Binutils and AVR Libc</p><p class="credit-sub">GNU Project, Microchip (Atmel), Arduino</p><p class="credit-lic">GPL-3.0 with the GCC Runtime Library Exception; BSD-3-Clause</p>
+      <p class="credit-name">ctags</p><p class="credit-sub">Darren Hiebert, Arduino</p><p class="credit-lic">GPL-2.0</p></section>
+    <section class="credit-part"><h4 class="credit-role">The libraries</h4>
+      <p class="credit-name">Adafruit libraries</p><p class="credit-sub">BusIO, GFX, ILI9341, MPU6050, NeoPixel, SH110X, SSD1306, STMPE610, TSC2007, TouchScreen, Unified Sensor, DHT sensor, RTClib</p><p class="credit-lic">BSD, MIT, Apache 2.0 and LGPL-3.0, each in its folder</p>
+      <p class="credit-name">Keypad4495</p><p class="credit-sub">Andreas Taylor</p><p class="credit-lic">MIT</p>
+      <p class="credit-name">HX711, IRremote, LoRa, PubSubClient</p><p class="credit-sub">Bogdan Necula and Andreas Motl; Ken Shirriff, Rafi Khan and Armin Joachimsmeyer; Sandeep Mistry; Nick O'Leary</p><p class="credit-lic">MIT</p>
+      <p class="credit-name">SD, Servo, Stepper</p><p class="credit-sub">Arduino and SparkFun; Michael Margolis, Arduino</p><p class="credit-lic">GPL-3.0 (SD); LGPL-2.1 (Servo, Stepper)</p>
+      <p class="credit-name">LiquidCrystal_PCF8574</p><p class="credit-sub">Matthias Hertel</p><p class="credit-lic">BSD-3-Clause</p></section>
+    <section class="credit-part"><h4 class="credit-role">The window and the runtime</h4>
+      <p class="credit-name">Python</p><p class="credit-sub">Python Software Foundation</p><p class="credit-lic">PSF-2.0</p>
+      <p class="credit-name">pywebview, Python.NET, clr-loader, cffi, pycparser, Bottle, proxy_tools, typing_extensions</p><p class="credit-sub">their authors, as listed in CREDITS.md</p><p class="credit-lic">BSD-3-Clause, MIT, MIT-0, PSF-2.0</p></section>
+    <section class="credit-part"><h4 class="credit-role">The virtual breadboard and drawings</h4>
+      <p class="credit-name">avr8js and @wokwi/elements</p><p class="credit-sub">Uri Shaked</p><p class="credit-lic">MIT</p>
+      <p class="credit-name">Fritzing part drawings</p><p class="credit-sub">The Fritzing project. Drawings created with Fritzing.</p><p class="credit-lic">CC BY-SA 3.0</p>
+      <p class="credit-name">Vitruvian Man</p><p class="credit-sub">Leonardo da Vinci. Tracing by Transoxsiana (Wikimedia Commons), changed for Thiran AI</p><p class="credit-lic">Public domain; CC BY-SA 4.0</p>
+      <p class="credit-name">Circuit symbols</p><p class="credit-sub">Wikimedia Commons authors</p><p class="credit-lic">Public domain</p></section>
+    <section class="credit-part"><h4 class="credit-role">The start-up pictures</h4>
+      <p class="credit-name">Frog, ape, early human and half-machine</p><p class="credit-sub">Made with Google Gemini by imtonyhere</p><p class="credit-lic">Google's generative-AI terms</p></section>
+    <section class="credit-part"><h4 class="credit-role">The fonts</h4>
+      <p class="credit-name">EB Garamond</p><p class="credit-sub">The EB Garamond Project Authors</p><p class="credit-lic">SIL Open Font License 1.1</p>
+      <p class="credit-name">JetBrains Mono</p><p class="credit-sub">The JetBrains Mono Project Authors</p><p class="credit-lic">SIL Open Font License 1.1</p>
+      <p class="credit-name">Noto Serif Tamil</p><p class="credit-sub">The Noto Project Authors</p><p class="credit-lic">SIL Open Font License 1.1</p></section>
+    <section class="credit-part"><h4 class="credit-role">The translate button</h4>
+      <p class="credit-name">Compass drawing</p><p class="credit-sub">Photographed by imtonyhere</p><p class="credit-lic">Owner's own photograph</p></section>
+    <section class="credit-part"><h4 class="credit-role">The installer</h4>
+      <p class="credit-name">Inno Setup</p><p class="credit-sub">Jordan Russell and Martijn Laan</p><p class="credit-lic">Inno Setup licence</p></section>
+    <p class="credit-end">Thank you to everyone who published the open work above.<br>
+      <span class="credit-lic">The full licences and the list of sources are in the folder where Thiran AI is installed.</span><br>
+      <span class="credit-lic">Thiran AI is an independent project. Gemma, Google, NVIDIA, Arduino, Wokwi, Fritzing and Tinkercad are
+      trademarks of their owners. They do not make or endorse Thiran AI.</span></p>
+  </div>
+  <button type="button" class="btn-ghost" data-close>Close</button>
+</dialog>
+
+<dialog id="trayNote" class="sheet tray-note" aria-labelledby="trayNoteTitle">
+  <!-- The first time the window closes (owner's choice A, design/previews/step35-tray-first-close.html): Thiran keeps
+       running by the clock. Shown once; desktop.py opens it (firstClose in app.js). -->
+  <h3 id="trayNoteTitle" tabindex="-1" autofocus>Thiran keeps running by the clock</h3>
+  <p class="sheet-note">Closing the window doesn't quit Thiran. Its icon waits here, so it opens again in a moment.</p>
+  <div class="corner" aria-hidden="true">
+    <span class="tag">Thiran</span>
+    <svg class="i"><use href="#i-caret"/></svg>
+    <span class="here"><img src="/logo.svg" alt=""></span>
+    <span class="sys"><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-speaker"/></svg><svg class="i"><use href="#i-battery"/></svg></span>
+    <span class="time"><span id="trayTime"></span><small id="trayDate"></small></span>
+  </div>
+  <ul class="points">
+    <li><svg class="i" aria-hidden="true"><use href="#i-chip"/></svg><span>It lets go of the graphics card, so your games and other
+      apps stay fast.</span></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>While the laptop rests (plugged in, nobody using it),
+      Thiran practises the answers it got wrong in your chats. It stops as soon as you're back. Nothing leaves this
+      laptop.</span></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-quit"/></svg><span>To close it completely: click its icon, then press and hold
+      <b>Quit Thiran AI</b> until the red bar fills.</span></li>
+  </ul>
+  <p class="once">This message shows only once.</p>
+  <div class="sheet-actions">
+    <button type="button" id="trayQuit" class="btn-ghost quit">Quit Thiran AI</button>
+    <button type="button" id="trayGot" class="btn-primary">Got it</button>
+  </div>
+</dialog>
+
+<!-- Feedback to Thiran's maker (owner's design, design/previews/step36-feedback.html): only a problem with one answer
+     or an idea, never chats. The learner's own email app sends it; Thiran sends nothing. Shown only when config.json
+     names the address (reports_email). -->
+<dialog id="wrongSheet" class="sheet feedback" aria-labelledby="wrongTitle">
+  <h3 id="wrongTitle" tabindex="-1" autofocus>Something wrong with this answer?</h3>
+  <p class="sheet-note">Tell Thiran's maker, so Thiran can learn from it.</p>
+  <p class="fb-label" id="wrongWhatLabel">What went wrong?</p>
+  <div id="wrongWhat" class="chips" role="group" aria-labelledby="wrongWhatLabel">
+    <button type="button" class="chip" aria-pressed="false">The code doesn't work</button>
+    <button type="button" class="chip" aria-pressed="false">The wiring or picture is wrong</button>
+    <button type="button" class="chip" aria-pressed="false">It didn't understand me</button>
+    <button type="button" class="chip" aria-pressed="false">Something else</button>
+  </div>
+  <label class="fb-label" for="wrongNote">Tell more, if you like</label>
+  <textarea id="wrongNote" class="fb-note" maxlength="4000" placeholder="What happened? What did you expect?"></textarea>
+  <div class="inout">
+    <div class="yes"><b>What goes in</b><ul><li>What you picked and wrote</li><li>This question, Thiran's answers to it and the app's checks</li><li>Thiran's version and settings: AI brain, board, level</li></ul></div>
+    <div class="no"><b>What never goes in</b><ul><li>Your other chats</li><li>"About me" and your name</li><li>The access code</li></ul></div>
+  </div>
+  <p class="fb-how">Your email app opens with the report in it (a long one is copied for you: paste it in with Ctrl+V). Check it,
+    then press Send. Thiran's maker will see the email address you send it from.</p>
+  <div class="sheet-actions">
+    <button type="button" class="btn-ghost" data-close>Cancel</button>
+    <button type="button" class="btn-primary" data-mail="wrong">Open my email app</button>
+  </div>
+  <p class="fb-alt">No email app? <button type="button" data-copy-report="wrong">Copy the report</button> and send it from any
+    email to <code class="fb-to"></code></p>
+</dialog>
+
+<dialog id="ideaSheet" class="sheet feedback" aria-labelledby="ideaTitle">
+  <h3 id="ideaTitle" tabindex="-1" autofocus>Suggest an improvement</h3>
+  <p class="sheet-note">An idea to make Thiran better? Thiran's maker reads every one.</p>
+  <label class="fb-label" for="ideaNote">Your idea</label>
+  <textarea id="ideaNote" class="fb-note" maxlength="4000" placeholder="I wish Thiran could…"></textarea>
+  <div class="inout">
+    <div class="yes"><b>What goes in</b><ul><li>Your idea</li><li>Thiran's version</li></ul></div>
+    <div class="no"><b>What never goes in</b><ul><li>Your chats</li><li>"About me" and your name</li><li>The access code</li></ul></div>
+  </div>
+  <p class="fb-how">Your email app opens with your idea written in. Press Send there. Thiran's maker will see the email
+    address you send it from.</p>
+  <div class="sheet-actions">
+    <button type="button" class="btn-ghost" data-close>Cancel</button>
+    <button type="button" class="btn-primary" data-mail="idea">Open my email app</button>
+  </div>
+  <p class="fb-alt">No email app? <button type="button" data-copy-report="idea">Copy the idea</button> and send it from any
+    email to <code class="fb-to"></code></p>
+</dialog>
+
+<dialog id="modelSheet" class="sheet">
+  <h3 tabindex="-1" autofocus>Choose the AI brain</h3>
+  <p class="sheet-note">Only one fits on the graphics card at a time. Switching takes about 10 seconds.</p>
+  <div id="modelList" class="model-list"></div>
+  <button type="button" class="btn-ghost" data-close>Close</button>
+</dialog>
+
+<!-- Questions before an action (owner, 2026-10-17: Thiran's own window, never the system's grey box): ask() in app.js -->
+<dialog id="askSheet" class="sheet ask" aria-labelledby="askTitle" aria-describedby="askText">
+  <h3 id="askTitle" tabindex="-1" autofocus></h3>
+  <p id="askText" class="sheet-note"></p>
+  <div class="sheet-actions">
+    <button type="button" id="askNo" class="btn-ghost">Cancel</button>
+    <button type="button" id="askYes" class="btn-ghost">OK</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="/vendor/wokwi-elements.bundle.min.js"></script>
+<script src="/lab.js"></script>
+<script src="/face.js"></script>
+<script src="/area.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

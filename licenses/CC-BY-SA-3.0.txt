@@ -1,0 +1,8 @@
+Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+
+Used for: the Fritzing part drawings in app/static/vendor/fritzing/ (breadboard, diode, NPN transistor).
+Credit: "Drawings created with Fritzing" (https://fritzing.org/). The drawings are unchanged originals; they stay under
+this licence, and anything adapted from them must be shared under this licence too.
+
+Full licence text: https://creativecommons.org/licenses/by-sa/3.0/legalcode
+Summary page:      https://creativecommons.org/licenses/by-sa/3.0/

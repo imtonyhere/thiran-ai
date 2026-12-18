@@ -1,0 +1,9 @@
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+Used for: app/static/vitruvian/vitruvian-man-traced.svg (unchanged) and app/static/vitruvian/vitruvian.svg (changed
+for Thiran AI: shared under this licence as well). Source and changes are described in app/static/vitruvian/CREDIT.txt.
+Credit: Transoxsiana, "Da Vinci Vitruvian Man traced", Wikimedia Commons
+(https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruvian_Man_traced.svg).
+
+Full licence text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Summary page:      https://creativecommons.org/licenses/by-sa/4.0/

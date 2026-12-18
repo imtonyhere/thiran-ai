@@ -1,0 +1,13 @@
+{
+ "about": "Practice projects for selftest.py (owner's wish, 2026-10-11): each is one conversation, like a learner building it step by step. The goal comes first, then the learner's likely next message (Thiran's own prediction, /api/predict), then the final output. Arduino Uno only.",
+ "projects": [
+  {"name": "Simple calculator", "level": "beginner", "goal": "i want to create an lcd screen with 4 direction buttons, a select and a cancel button, we are building a simple calculator"},
+  {"name": "Reaction timer game", "level": "kid", "goal": "Build a reaction timer game with a button and an LED"},
+  {"name": "Traffic light with a crossing button", "level": "kid", "goal": "Make a traffic light with red, yellow and green LEDs and a button for people who want to cross"},
+  {"name": "Digital clock", "level": "beginner", "goal": "Make a digital clock on an LCD with buttons to set the time"},
+  {"name": "Parking sensor", "level": "beginner", "goal": "Build a parking sensor with an ultrasonic sensor and a buzzer that beeps faster as the car gets closer"},
+  {"name": "Plant waterer", "level": "beginner", "goal": "Make a smart plant waterer with a soil moisture sensor and a pump"},
+  {"name": "Weather station", "level": "maker", "goal": "Build a weather station with a DHT22 that shows temperature and humidity on an I2C LCD and beeps when it gets too hot"},
+  {"name": "Combination lock", "level": "maker", "goal": "Make a combination lock with 4 buttons, a servo as the latch and an LCD that shows the code"}
+ ]
+}

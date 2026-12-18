@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Public-domain schematic symbols from Wikimedia Commons (no credit required); see SOURCES.txt.
+     Changed for Thiran AI: combined into one sheet, lines drawn in the page colour. -->
+<symbol id="sym-resistor" viewBox="6.4 6.4 67.2 17.2"><path d="M10 15
+l15 0
+l2.5 -5
+l5 10
+l5 -10
+l5 10
+l5 -10
+l5 10
+l2.5 -5
+l15 0" stroke="currentColor" stroke-width="1" stroke-linejoin="bevel" fill="none"></path></symbol>
+<symbol id="sym-capacitor" viewBox="-2.1 2.9 39.2 26.2"><g
+     id="layer1">
+    <path
+       d="M 16,5.0010577 C 16,26.999992 16,26.999992 16,26.999992"
+       style="fill:none;fill-opacity:0.75;fill-rule:evenodd;stroke:currentColor;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="path17478" />
+    <path
+       d="M 19.000016,26.999994 L 19.000016,5.0010588"
+       style="fill:none;fill-opacity:0.75;fill-rule:evenodd;stroke:currentColor;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="path17480" />
+    <path
+       d="M 16.11348,16 L 1.69e-005,16"
+       style="fill:none;fill-opacity:0.75;fill-rule:evenodd;stroke:currentColor;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="path17482" />
+    <path
+       d="M 18.980533,16 C 19.743365,16 35,16 35,16"
+       style="fill:none;fill-opacity:0.75;fill-rule:evenodd;stroke:currentColor;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="path17484" />
+  </g></symbol>
+<symbol id="sym-diode" viewBox="-6.5 -6.5 178.1 83.1"><path d="M3,35 L57,35 M109,35 L162,35 M109,35 L57,4 L57,66z M109,3 L109,67" style="fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;" /></symbol>
+<symbol id="sym-led" viewBox="-8.3 -8.7 222.8 154.6"><g
+     id="layer1">
+    <path
+       d="m 3.5526161,95.282095 69.1909849,0 0,38.587295 59.816799,-38.587295 -59.816799,-37.25668 0,37.25668 m 59.211519,-37.25668 0,75.843975 m 0.66529,-38.587295 69.85629,0"
+       id="path2239"
+       style="fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    <path
+       d="M 92.516701,33.806384 112.47833,3.5403456 M 94.454455,9.3089989 112.59586,3.2139003 114.39561,21.791529"
+       id="path2247"
+       style="fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1" />
+    <path
+       d="m 122.65574,53.944519 18.88829,-28.704973 m -17.63141,5.39723 18.14139,-6.095098 1.79976,18.577629"
+       id="path2903"
+       style="fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1" />
+  </g></symbol>
+<symbol id="sym-transistor-npn" viewBox="-0.5 -0.5 106.6 126.0"><defs
+     id="defs3">
+    <marker
+      
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow2Mend"
+       style="overflow:visible;">
+      <path
+        
+         id="path2928"
+         style="font-size:12.0;fill-rule:evenodd;stroke-width:0.62500000;stroke-linejoin:round;"
+         d="M 8.7185878,4.0337352 L -2.2072895,0.016013256 L 8.7185884,-4.0017078 C 6.9730900,-1.6296469 6.9831476,1.6157441 8.7185878,4.0337352 z "
+         transform="scale(0.6) rotate(180) translate(-5,0)" />
+    </marker>
+    <marker
+      
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow2Lend"
+       style="overflow:visible;">
+      <path
+        
+         id="path2931"
+         style="font-size:12.0;fill-rule:evenodd;stroke-width:0.62500000;stroke-linejoin:round;"
+         d="M 8.7185878,4.0337352 L -2.2072895,0.016013256 L 8.7185884,-4.0017078 C 6.9730900,-1.6296469 6.9831476,1.6157441 8.7185878,4.0337352 z "
+         transform="scale(1.1) rotate(180) translate(-5,0)" />
+    </marker>
+    <marker
+      
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow2Lstart"
+       style="overflow:visible">
+      <path
+        
+         id="path2922"
+         style="font-size:12.0;fill-rule:evenodd;stroke-width:0.62500000;stroke-linejoin:round"
+         d="M 8.7185878,4.0337352 L -2.2072895,0.016013256 L 8.7185884,-4.0017078 C 6.9730900,-1.6296469 6.9831476,1.6157441 8.7185878,4.0337352 z "
+         transform="scale(1.1) translate(-5,0)" />
+    </marker>
+  </defs>
+  
+  
+  <g
+     id="layer1"
+    
+    >
+    <path
+       transform="matrix(0.848584,0.000000,0.000000,0.967157,13.21102,9.750322)"
+       d="M 101.52033 54.541859 A 43.436558 38.133259 0 1 1  14.647213,54.541859 A 43.436558 38.133259 0 1 1  101.52033 54.541859 z"
+      
+      
+      
+      
+       id="path1291"
+       style="stroke-dasharray:none;stroke-opacity:1.0000000;stroke-dashoffset:0.0000000;stroke-miterlimit:4.0000000;stroke-linejoin:miter;stroke-linecap:square;stroke-width:2.7595871;stroke:currentColor;fill-opacity:0.43749997;fill:none"
+       />
+    <path
+      
+       id="path2052"
+       d="M 43.750000,43.750000 L 43.750000,81.250000"
+       style="stroke-miterlimit:4.0000000;stroke-dasharray:none;stroke-opacity:1.0000000;stroke-linejoin:miter;stroke-linecap:butt;stroke-width:2.5000000;stroke:currentColor;fill-rule:evenodd;fill-opacity:0.75000000;fill:none" />
+    <path
+      
+       id="path2054"
+       d="M 6.2500000,62.500000 L 43.750000,62.500000"
+       style="fill:none;fill-opacity:0.75000000;fill-rule:evenodd;stroke:currentColor;stroke-width:2.5000000;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1.0000000;stroke-dasharray:none;stroke-miterlimit:4.0000000" />
+    <path
+      
+       id="path2056"
+       d="M 43.750000,56.250000 L 75.000000,31.250000 L 75.000000,6.2500000"
+       style="fill:none;fill-opacity:0.75000000;fill-rule:evenodd;stroke:currentColor;stroke-width:2.5000000;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1.0000000;marker-mid:none;stroke-dasharray:none;stroke-miterlimit:4.0000000" />
+    <path
+      
+       id="path2058"
+       d="M 43.750000,68.750000 L 59.375000,81.250000 L 75.000000,93.750000"
+       style="marker-mid:url(#Arrow2Mend);stroke-miterlimit:4.0000000;stroke-dasharray:none;stroke-opacity:1.0000000;stroke-linejoin:round;stroke-linecap:round;stroke-width:2.5000000;stroke:currentColor;fill-rule:evenodd;fill-opacity:0.75000000;fill:none" />
+    <path
+      
+       id="path9839"
+       d="M 75.000000,118.75000 L 75.000000,93.750000"
+       style="fill:none;fill-opacity:0.75000000;fill-rule:evenodd;stroke:currentColor;stroke-width:2.5000000;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.0000000;stroke-opacity:1.0000000;stroke-dasharray:none" />
+  </g></symbol>
+<symbol id="sym-cell-battery" viewBox="-10.0 -10.0 193.0 224.8"><g
+    
+    
+     id="layer1"
+     transform="translate(-27.770193,-18.869542)">
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 103.01015,20.869542 L 103.01015,116.98605"
+       id="path2162" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 101.93398,68.696292 L 29.791132,68.696292"
+       id="path2164" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:3.99999976;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 125.48191,43.751572 L 125.48191,91.809812"
+       id="path7071" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 126.55808,68.549202 L 198.70093,68.549202"
+       id="path7073" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:1.99999845;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 85.708522,45.496452 L 85.708522,57.954482"
+       id="path7075" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:1.99999845;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 79.412492,52.038632 L 91.870522,52.038632"
+       id="path7079" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:1.99999845;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 135.59334,52.026892 L 148.05137,52.026892"
+       id="path7082" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 60.91136,124.46106 L 60.91136,220.57757"
+       id="path7085" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 61.193884,172.28781 L 29.770193,172.28781"
+       id="path7087" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:3.99999976;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 171.38312,147.34309 L 171.38312,195.40133"
+       id="path7089" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:3.99999976;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 170.85425,172.14072 L 196.70969,172.14072"
+       id="path7091" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:1.99999845;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 43.609727,149.08797 L 43.609727,161.546"
+       id="path7093" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:1.99999845;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 37.313697,155.63015 L 49.771727,155.63015"
+       id="path7095" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:1.99999845;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 181.49455,155.61841 L 193.95258,155.61841"
+       id="path7097" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 151.13471,125.45091 L 151.13471,221.56742"
+       id="path7099" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:3.99999976;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="M 81.60647,148.33294 L 81.60647,196.39118"
+       id="path7101" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:6, 2;stroke-dashoffset:0;stroke-opacity:1"
+       d="M 82.461361,171.97618 L 152.80787,171.97618"
+       id="path7103" />
+  </g></symbol>
+<symbol id="sym-ground" viewBox="-1.1 2.9 27.1 29.1"><g
+     id="layer1">
+    <path
+       d="M 0.5,24.5 L 24.5,24.5"
+       style="fill:none;fill-opacity:0.75;fill-rule:evenodd;stroke:currentColor;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="path4098" />
+    <path
+       d="M 4.5,27.5 L 20.5,27.5"
+       style="fill:none;fill-opacity:0.75;fill-rule:evenodd;stroke:currentColor;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="path4100" />
+    <path
+       d="M 16.5,30.5 L 8.5,30.5"
+       style="fill:none;fill-opacity:0.75;fill-rule:evenodd;stroke:currentColor;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="path4102" />
+    <path
+       d="M 12.5,24.5 L 12.5,4.5"
+       style="fill:none;fill-opacity:0.75;fill-rule:evenodd;stroke:currentColor;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="path4104" />
+  </g></symbol>
+</svg>
