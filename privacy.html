@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Thiran AI</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root { --text: #f2f2f2; --muted: #ababab; --border: #2a2a2a; --border-strong: #444; --primary: #e8e4dc; --chalk: #e07a57; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: var(--text); font: 400 19px/1.6 'EB Garamond', Georgia, serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { width: min(820px, 100% - 48px); margin-inline: auto; }
+header { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 21px; text-decoration: none; }
+.brand img { width: 34px; height: 34px; }
+.back { color: var(--muted); text-decoration: none; border: 1px solid var(--border-strong); border-radius: 999px; padding: 8px 16px; font-size: 17px; }
+.back:hover { color: var(--text); border-color: var(--primary); }
+.eyebrow { font: 500 13px/1 'JetBrains Mono', Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 56px 0 0; }
+h1 { font-size: clamp(36px, 5vw, 56px); font-weight: 600; line-height: 1.1; margin: 14px 0 12px; }
+.lede { color: var(--muted); margin: 0 0 40px; }
+h2 { font-size: 24px; font-weight: 600; margin: 40px 0 6px; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { padding: 16px 0; border-top: 1px solid var(--border); }
+li b { display: block; font-size: 20px; }
+li span { color: var(--muted); font-size: 17px; }
+li a { color: var(--muted); }
+li a:hover { color: var(--text); }
+.check { color: var(--chalk); }
+footer { margin: 64px 0 56px; color: var(--muted); font-size: 16px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html"><img src="logo.svg" alt=""> Thiran AI</a>
+    <a class="back" href="index.html">Back to the site</a>
+  </header>
+
+  <p class="eyebrow">Privacy</p>
+  <h1>We collect nothing.</h1>
+  <p class="lede">This website and the Thiran AI app don’t collect, keep or sell any information about you.</p>
+
+  <h2>This website</h2>
+  <ul>
+    <li><b>No cookies</b><span>Nothing is saved in your browser.</span></li>
+    <li><b>No visitor counters, ads or trackers</b><span>We don’t know who visits, or how many.</span></li>
+    <li><b>No forms and no sign-up</b><span>Nothing you do here is sent to us.</span></li>
+    <li><b>Nothing loads from other sites</b><span>The fonts, 3D models and code all come from this site itself.</span></li>
+  </ul>
+
+  <h2>Who hosts it</h2>
+  <ul>
+    <li><b>GitHub runs this site and the download</b><span>Like every web host, GitHub may keep technical records, such as your IP address, for security. We can’t see or use them. · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a></span></li>
+    <li><b>The installer fetches Thiran’s brain once</b><span>From Google’s own copy on Hugging Face, and the other files from GitHub. Those sites see it like any download. · <a href="https://huggingface.co/privacy">Hugging Face’s privacy policy</a></span></li>
+  </ul>
+
+  <h2>The Thiran AI app</h2>
+  <ul>
+    <li><b>Works offline</b><span>Your chats, settings and “About me” stay on your laptop.</span></li>
+    <li><b>Sends nothing by itself</b><span>Reporting a wrong answer or sharing an idea opens your own email app with the text written in. You decide whether to press Send.</span></li>
+    <li><b>The “Star on GitHub” button</b><span>Opens Thiran’s page on GitHub in your own browser. Thiran sends nothing.</span></li>
+  </ul>
+
+  <footer>Questions? Write to <a href="mailto:thiran.sn@proton.me">thiran.sn@proton.me</a>.</footer>
+</div>
+</body>
+</html>
