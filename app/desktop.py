@@ -309,6 +309,15 @@ class WindowButtons:
         except OSError:
             return False
 
+    def open_star(self):
+        """The star window (app.js, owner 19 Dec 2026): Thiran's page on GitHub opens in the learner's own browser, where
+        they star it themselves; Thiran sends nothing. Only this one fixed address."""
+        try:
+            os.startfile("https://github.com/imtonyhere/thiran-ai")
+            return True
+        except OSError:
+            return False
+
     def open_folder(self):
         """The ≡ menu's "Open the Thiran AI folder": data, where chats and reports are kept, in File Explorer."""
         os.startfile(os.path.join(ROOT, "data"))

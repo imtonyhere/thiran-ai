@@ -172,6 +172,8 @@
   <symbol id="w-close" viewBox="0 0 11 11"><path d="M0.5 0.5l10 10M10.5 0.5l-10 10"/></symbol>
   <!-- Action buttons: the arrow that slides in on hover -->
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
 </defs></svg>
 
 <div id="app" class="shell" hidden>
@@ -668,6 +670,22 @@
 </dialog>
 
 <!-- Questions before an action (owner, 2026-10-17: Thiran's own window, never the system's grey box): ask() in app.js -->
+<dialog id="starNote" class="sheet tray-note star-note" aria-labelledby="starTitle">
+  <!-- After 30 minutes of real use, once (owner, 19 Dec 2026, reports/ui-review-2026-12-19/star-popup.jpg). app.js: initStar. -->
+  <h3 id="starTitle" tabindex="-1" autofocus>Enjoying Thiran?</h3>
+  <p class="sheet-note">A star on GitHub helps other makers find Thiran. It's free and takes a few seconds.</p>
+  <ul class="points">
+    <li><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>The star button opens Thiran's page on
+      github.com in your browser. Starring needs a free GitHub account.</span></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Thiran itself sends nothing. It stays offline.</span></li>
+  </ul>
+  <p class="once">This message shows only once.</p>
+  <div class="sheet-actions">
+    <button type="button" id="starNo" class="btn-ghost">No thanks</button>
+    <button type="button" id="starYes" class="btn-primary"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Star on GitHub</button>
+  </div>
+</dialog>
+
 <dialog id="askSheet" class="sheet ask" aria-labelledby="askTitle" aria-describedby="askText">
   <h3 id="askTitle" tabindex="-1" autofocus></h3>
   <p id="askText" class="sheet-note"></p>

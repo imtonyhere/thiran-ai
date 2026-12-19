@@ -605,6 +605,7 @@ async function askThiran(bot, messages, learner) {
     delete bot.streaming;
     updateComposer();
     paintOrb();
+    if (!bot.error && !bot.stopped) askStarSoon(1500);  // a star on GitHub, once
   }
 }
 
@@ -4629,6 +4630,7 @@ function wireTopBar() {
   initWork();
   initFirstClose();
   initFeedback();
+  initStar();
   $('#logPractice').addEventListener('click', async () => {  // Improve Thiran's live log (not in the download)
     await openLessons();
     $('#liveLog').scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -4793,6 +4795,49 @@ function initFirstClose() {
     if (note.returnValue === 'quit') quitThiran();
     else desk.api.to_tray();
   });
+}
+
+// ---------------------------------------------------------------- a star on GitHub (owner, 19 Dec 2026)
+// After 30 minutes of real use (a minute counts only when the learner typed, clicked or scrolled in it; added up
+// across days), Thiran asks once, when an answer has finished, for a star on GitHub (reports/ui-review-2026-12-19/
+// star-popup.jpg). Shown once, whichever button is pressed. The star button opens the project page in the learner's
+// own browser, where they star it themselves; Thiran sends nothing.
+const STAR_URL = 'https://github.com/imtonyhere/thiran-ai';
+const STAR_MINUTES = 30;
+let starActive = 0;  // when the learner last typed, clicked or scrolled
+let starWait = 0;    // the one waiting check (never two at once)
+
+function askStarSoon(ms) { clearTimeout(starWait); starWait = setTimeout(maybeAskStar, ms); }
+
+function initStar() {
+  const note = $('#starNote');
+  if (!note) return;
+  const seen = () => { starActive = Date.now(); };
+  ['pointerdown', 'keydown', 'wheel'].forEach((t) => addEventListener(t, seen, { passive: true, capture: true }));
+  setInterval(() => {
+    if (store.get('starAsked', false) || document.visibilityState !== 'visible' || Date.now() - starActive > 60000) return;
+    store.set('useMinutes', store.get('useMinutes', 0) + 1);
+  }, 60000);
+  $('#starNo').addEventListener('click', () => note.close());
+  $('#starYes').addEventListener('click', async () => {
+    note.close();
+    let opened = true;
+    const api = desk.api || (window.pywebview && window.pywebview.api);
+    if (api && api.open_star) opened = !!(await api.open_star());
+    else window.open(STAR_URL, '_blank', 'noopener');
+    toast(opened ? 'Thiran\'s page is open in your browser. Thank you!' : `Could not open the browser. Thiran's page: ${STAR_URL}`);
+  });
+}
+
+function maybeAskStar() {
+  const note = $('#starNote');
+  // Not while Thiran answers or the window is hidden (the next finished answer asks again), and not while the learner
+  // is typing: then it waits until they pause, so no keystroke is lost.
+  if (!note || state.busy || $('#app').hidden || document.visibilityState !== 'visible' || store.get('starAsked', false)) return;
+  if (store.get('useMinutes', 0) < STAR_MINUTES || document.querySelector('dialog[open]')) return;
+  if (Date.now() - starActive < 5000 || $('#input').value.trim()) { askStarSoon(5000); return; }
+  store.set('starAsked', true);  // before it opens: once, even if Thiran closes while it shows
+  note.showModal();
 }
 
 function deskReady() {

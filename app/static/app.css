@@ -1435,6 +1435,7 @@ body.desk.maxed::after, body.maxed #grips { display: none; }
 .tray-note .points b { font-weight: 600; }
 .tray-note .once { margin: 14px 0 0; color: var(--color-muted); font-size: .82rem; }
 .tray-note .sheet-actions { margin-top: 16px; }
+.star-note .btn-primary svg.i { width: 17px; height: 17px; margin: 0 7px 0 0; vertical-align: -3px; }  /* the star pop-up (owner, 19 Dec 2026) */
 .tray-note .quit:hover { color: var(--color-danger); border-color: var(--color-danger); background-color: var(--color-danger-soft); }
 
 /* Feedback to Thiran's maker (owner's design, design/previews/step36-feedback.html): a quiet "Something wrong?" at the
